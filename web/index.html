@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#214840">
+  <title>구일 2026 · 동네를 미리 살아보기</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <canvas id="world" tabindex="0" aria-label="신영상가 주변 1인칭 거리"></canvas>
+  <header><div class="brand">GUIL <span>2026</span></div><div class="place">동네를 미리 살아보기 <small>신영상가 · 외부 보행 미리보기</small></div><button id="help" type="button">안내</button></header>
+  <section class="welcome" id="welcome" aria-labelledby="welcome-title">
+    <p class="eyebrow">첫 번째 동네 산책</p><h1 id="welcome-title">구일의 거리로<br>들어가 볼까요.</h1>
+    <p>신영상가 맞은편 보도에서 시작해<br>정문과 모퉁이를 지나 뒷문까지 걸어보세요.</p>
+    <p id="loading" role="status">거리와 건물을 불러오고 있습니다…</p>
+    <button class="primary" id="start" disabled>산책 시작</button>
+    <p class="hint">WASD 이동 · 화면 드래그로 둘러보기<br>마우스 고정은 화면 더블클릭 · Esc 해제</p>
+  </section>
+  <div id="reticle" aria-hidden="true">+</div>
+  <aside class="route"><p class="eyebrow">산책 지점</p><nav aria-label="산책 시작 위치">
+    <button data-stop="opposite_sidewalk" disabled>01 맞은편 보도</button><button data-stop="front_door_view" disabled>02 정문 앞</button><button data-stop="rear_door_view" disabled>03 뒷문 앞</button>
+  </nav><button id="tour" disabled>동선 따라 걷기</button><p id="route-status" role="status">약 100m · 외부 산책</p></aside>
+  <div class="bottom"><span>외관 참고 모델 · 일부 간판과 치수는 임시값</span><label>화질 <select id="quality"><option value="low">가볍게</option><option value="standard">선명하게</option></select></label></div>
+  <div class="touch-controls" aria-label="터치 이동"><button data-move="forward" aria-label="앞으로">↑</button><div><button data-move="left" aria-label="왼쪽">←</button><button data-move="back" aria-label="뒤로">↓</button><button data-move="right" aria-label="오른쪽">→</button></div></div>
+  <details class="sources"><summary>이 체험의 범위·출처</summary><p>2025년 국토지리정보원 1:1,000 도로·보도 자료와 기존 신영상가 외관 모델을 사용합니다. 실제 횡단보도 위치와 바닥 높이는 미확인입니다. 내부 이용·인구·차량·교통 시뮬레이션은 준비 중입니다.</p><p>기초 지도: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap 기여자 · ODbL</a>. 웹 엔진: Babylon.js (Apache-2.0).</p><output id="diagnostics">불러오는 중</output></details>
+  <noscript>이 체험은 JavaScript와 WebGL을 지원하는 브라우저가 필요합니다.</noscript>
+  <script src="./vendor/babylon.js"></script><script src="./vendor/gltf-loader.js"></script><script type="module" src="./main.js"></script>
+</body>
+</html>

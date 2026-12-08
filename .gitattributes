@@ -7,3 +7,4 @@
 *.png binary
 *.uasset binary
 *.umap binary
+*.glb binary

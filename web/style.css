@@ -1,0 +1,299 @@
+:root{
+  font-family:"Malgun Gothic",system-ui,sans-serif;
+  color:#183b36;
+  background:#dce7df;
+  font-synthesis:none
+}
+*{
+  box-sizing:border-box
+}
+body{
+  margin:0;
+  overflow:hidden
+}
+button,select{
+  font:inherit
+}
+button{
+  cursor:pointer;
+  border:1px solid #b5cbc2;
+  background:#f5f8f1;
+  color:#204940;
+  border-radius:8px;
+  padding:10px 14px
+}
+button:hover{
+  background:#e0eddf
+}
+button:focus-visible,select:focus-visible{
+  outline:3px solid #ddaf4c;
+  outline-offset:3px
+}
+button:disabled{
+  opacity:.45;
+  cursor:wait
+}
+#world{
+  width:100vw;
+  height:100dvh;
+  display:block;
+  outline:none;
+  touch-action:none
+}
+header{
+  position:absolute;
+  top:24px;
+  left:30px;
+  right:30px;
+  display:flex;
+  align-items:center;
+  gap:18px;
+  pointer-events:none
+}
+header button{
+  margin-left:auto;
+  pointer-events:auto
+}
+.brand{
+  font-weight:900;
+  font-size:25px;
+  letter-spacing:3px
+}
+.brand span{
+  color:#39715e;
+  font-size:14px
+}
+.place{
+  font-size:14px
+}
+.place small{
+  display:block;
+  font-size:11px;
+  margin-top:5px;
+  color:#4d6961
+}
+.welcome{
+  position:absolute;
+  left:7vw;
+  top:22vh;
+  max-width:410px;
+  padding:30px 34px;
+  border-radius:16px;
+  background:#f7faf3f2;
+  box-shadow:0 16px 60px #21484022
+}
+.eyebrow{
+  font-size:11px;
+  letter-spacing:2px;
+  color:#477260;
+  margin:0 0 14px
+}
+h1{
+  font-size:clamp(28px,3vw,40px);
+  line-height:1.35;
+  margin:12px 0 20px;
+  font-weight:800;
+  letter-spacing:-1px
+}
+.welcome p{
+  line-height:1.85;
+  font-size:14px
+}
+.welcome .primary{
+  background:#245647;
+  color:white;
+  min-width:160px;
+  border:0
+}
+.hint{
+  font-size:11px!important;
+  color:#64776c
+}
+.welcome[hidden]{
+  display:none
+}
+#reticle{
+  position:absolute;
+  left:50%;
+  top:50%;
+  color:#ffffffb0;
+  pointer-events:none;
+  text-shadow:0 1px 4px #142d30
+}
+.route{
+  position:absolute;
+  right:30px;
+  top:110px;
+  background:#f7faf3ef;
+  padding:20px;
+  border-radius:12px;
+  width:205px
+}
+.route nav{
+  display:grid;
+  gap:7px
+}
+.route button{
+  text-align:left;
+  font-size:12px
+}
+.route #tour{
+  margin-top:12px;
+  width:100%;
+  background:#254f45;
+  color:white
+}
+#route-status{
+  font-size:11px;
+  line-height:1.6;
+  color:#4b655c;
+  margin-bottom:0
+}
+.bottom{
+  position:absolute;
+  left:30px;
+  right:30px;
+  bottom:24px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  font-size:11px
+}
+.bottom span,.bottom label{
+  background:#f6faf2e8;
+  padding:9px 13px;
+  border-radius:8px
+}
+select{
+  padding:3px;
+  background:transparent;
+  color:#204940;
+  border:0
+}
+.sources{
+  position:absolute;
+  bottom:72px;
+  right:30px;
+  background:#f7faf3eb;
+  border-radius:8px;
+  padding:10px 14px;
+  font-size:11px;
+  max-width:340px;
+  line-height:1.7
+}
+.sources p{
+  margin:8px 0
+}
+.sources summary{
+  cursor:pointer
+}
+.sources a{
+  color:#2d6b59
+}
+#diagnostics{
+  font-size:10px;
+  display:block;
+  color:#57746a
+}
+.touch-controls{
+  display:none;
+  position:absolute;
+  left:20px;
+  bottom:110px;
+  text-align:center;
+  touch-action:none;
+  user-select:none
+}
+.touch-controls button{
+  width:45px;
+  height:45px;
+  padding:0;
+  margin:3px;
+  background:#f7faf3df
+}
+@media(pointer:coarse){
+  .touch-controls{
+  display:block
+}
+
+}
+@media(max-width:680px){
+  header{
+  top:15px;
+  left:16px;
+  right:16px;
+  gap:10px
+}
+.brand{
+  font-size:19px
+}
+.place{
+  font-size:11px
+}
+.place small{
+  max-width:140px
+}
+.welcome{
+  left:16px;
+  right:16px;
+  top:22vh;
+  max-width:350px;
+  padding:22px
+}
+.route{
+  top:90px;
+  right:12px;
+  width:155px;
+  padding:12px
+}
+.route button{
+  font-size:11px;
+  padding:8px
+}
+.bottom{
+  bottom:12px;
+  left:12px;
+  right:12px;
+  align-items:flex-end
+}
+.bottom span{
+  max-width:55%;
+  line-height:1.6
+}
+.sources{
+  right:12px;
+  bottom:77px;
+  max-width:240px
+}
+.route .eyebrow{
+  margin-bottom:8px
+}
+.welcome:not([hidden])~.route{
+  display:none
+}
+
+}
+
+
+header {
+   background: #f7faf3df;
+   padding: 10px 14px;
+   border-radius: 10px;
+
+}
+
+.welcome {
+   z-index: 2;
+   max-height: calc(100dvh - 140px);
+   overflow: auto;
+
+}
+
+.welcome:not([hidden]) ~ .sources {
+   display: none;
+
+}
+header button, .brand { flex-shrink: 0; white-space: nowrap; }
+.place { min-width: 0; }
+@media(max-width:680px) { .place small { display: none; } }

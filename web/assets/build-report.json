@@ -1,0 +1,50 @@
+{
+  "status": "PASS_GLB_GEOMETRY_ROUNDTRIP",
+  "blender_version": "5.2.2 LTS",
+  "sources": [
+    {
+      "path": "exports/guil-street-ue5/guil-street.fbx",
+      "sha256": "6e5ce5912f50624f1d3a4c56b60cdb0ef59e2e5bd6ef6082392bcc1bbf53aea9"
+    },
+    {
+      "path": "exports/shinyeong-ue5-transfer/shinyeong-v13-ue-groups.fbx",
+      "sha256": "d5947ab15be1273a4bcf9c6603ce726be453ea8b90fdbbce8c5f1eb1c3e564c5"
+    }
+  ],
+  "blender_before": {
+    "triangles": 15195,
+    "min": [
+      -65.00000762939453,
+      -55.000003814697266,
+      -1.8250000476837158
+    ],
+    "max": [
+      55.000003814697266,
+      55.000003814697266,
+      18.260000228881836
+    ]
+  },
+  "blender_after": {
+    "triangles": 15195,
+    "min": [
+      -65.0,
+      -55.0,
+      -1.8250000476837158
+    ],
+    "max": [
+      55.0,
+      55.0,
+      18.260000228881836
+    ]
+  },
+  "bounds_error_m": 7.62939453125e-06,
+  "source_image_count": 302,
+  "glb_bytes": 4422184,
+  "glb_sha256": "43a28f5a237b1ee69a9bfa56ef8ecf214046c30626ddaae483c856a108c16fc7",
+  "axis_conversion": "Blender (x,y,z) -> glTF (x,z,-y); metre scale preserved",
+  "limitations": [
+    "Reference geometry, not a surveyed 2026 reconstruction.",
+    "Exterior only; storefront interactions and traffic are planned.",
+    "Road crossing is not a verified crosswalk."
+  ]
+}
