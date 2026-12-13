@@ -38,6 +38,9 @@ work/
 /docs/reference/guil_legacy_scene_v13.json
 /docs/reference/guil_ngii_road_sections.json
 /docs/reference/guil_ngii_road_surfaces.geojson
+/docs/reference/guil_ngii_commercial_candidates.json
+# Optional local district mesh and survey-derived outlines.
+/web/assets/neighborhood.json
 /docs/reference/guil_official_road_widths.json
 /docs/reference/guil_pilot_site_evidence.json
 /docs/reference/guil_road_cross_profile_candidates.json

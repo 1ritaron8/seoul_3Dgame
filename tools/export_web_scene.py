@@ -1,5 +1,5 @@
 """Convert retained source FBXs to a self-contained browser GLB without reshaping buildings.
-Run: blender -b --python tools/export_web_scene.py
+First stage of build-web-assets.ps1; writes the unoptimized intermediate under work/.
 """
 import hashlib
 import json
@@ -34,7 +34,9 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 for source in SOURCES:
     bpy.ops.import_scene.fbx(filepath=str(source), use_image_search=False)
 before = geometry()
-output = OUT / 'shinyeong.glb'
+WORK = ROOT / 'work/miniature'
+WORK.mkdir(parents=True, exist_ok=True)
+output = WORK / 'source.glb'
 bpy.ops.export_scene.gltf(filepath=str(output), export_format='GLB', export_yup=True,
                          export_animations=False, export_cameras=False, export_lights=False)
 image_count = len([im for im in bpy.data.images if im.type == 'IMAGE'])
@@ -66,5 +68,5 @@ report = {'status': 'PASS_GLB_GEOMETRY_ROUNDTRIP', 'blender_version': bpy.app.ve
           'glb_sha256': hashlib.sha256(output.read_bytes()).hexdigest(),
           'axis_conversion': 'Blender (x,y,z) -> glTF (x,z,-y); metre scale preserved',
           'limitations': route['limitations']}
-(OUT / 'build-report.json').write_text(json.dumps(report, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+(WORK / 'source-report.json').write_text(json.dumps(report, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
 print('WEB_EXPORT', json.dumps(report))

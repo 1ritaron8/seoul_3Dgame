@@ -1,4 +1,4 @@
-import { mkdir, cp, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, cp, readFile, readdir, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
@@ -16,7 +16,9 @@ export async function buildWeb() {
     await cp(path.join(root, 'node_modules', pkg, 'license.md'), path.join(dest, 'vendor', `${pkg}-LICENSE.md`));
   }
   const report = JSON.parse(await readFile(path.join(dest, 'assets/build-report.json'), 'utf8'));
-  await writeFile(path.join(dest, 'build.json'), JSON.stringify({ app: 'guil-2026-web', modelSha256: report.glb_sha256 }));
+  // Use the source list, not a previous build's potentially stale dist contents.
+  const hasNeighborhood = (await readdir(path.join(root,'web','assets'))).includes('neighborhood.json');
+  await writeFile(path.join(dest, 'build.json'), JSON.stringify({ app: 'guil-2026-web', modelSha256: report.glb_sha256, hasNeighborhood }));
   console.log(`Web build ready: ${dest}`);
   return dest;
 }

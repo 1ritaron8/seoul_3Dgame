@@ -1,29 +1,80 @@
 <!doctype html>
 <html lang="ko">
-<head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#214840">
-  <title>구일 2026 · 동네를 미리 살아보기</title>
-  <link rel="stylesheet" href="./style.css">
-</head>
-<body>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#10171d"><meta name="description" content="구일 2026, 신영상가 주변을 걷고 상점을 이용하는 동네 생활 체험"><title>GUIL 2026 — 신영상가</title><link rel="stylesheet" href="./style.css"></head>
+<body data-state="title">
   <canvas id="world" tabindex="0" aria-label="신영상가 주변 1인칭 거리"></canvas>
-  <header><div class="brand">GUIL <span>2026</span></div><div class="place">동네를 미리 살아보기 <small>신영상가 · 외부 보행 미리보기</small></div><button id="help" type="button">안내</button></header>
-  <section class="welcome" id="welcome" aria-labelledby="welcome-title">
-    <p class="eyebrow">첫 번째 동네 산책</p><h1 id="welcome-title">구일의 거리로<br>들어가 볼까요.</h1>
-    <p>신영상가 맞은편 보도에서 시작해<br>정문과 모퉁이를 지나 뒷문까지 걸어보세요.</p>
-    <p id="loading" role="status">거리와 건물을 불러오고 있습니다…</p>
-    <button class="primary" id="start" disabled>산책 시작</button>
-    <p class="hint">WASD 이동 · 화면 드래그로 둘러보기<br>마우스 고정은 화면 더블클릭 · Esc 해제</p>
+  <section id="welcome" aria-labelledby="welcome-title">
+    <h1 id="welcome-title">GUIL <span>2026</span><small>신영상가</small></h1>
+    <button id="start" disabled>산책 시작 <span aria-hidden="true">→</span></button>
+    <p id="loading" role="status">거리를 불러오는 중…</p>
   </section>
-  <div id="reticle" aria-hidden="true">+</div>
-  <aside class="route"><p class="eyebrow">산책 지점</p><nav aria-label="산책 시작 위치">
-    <button data-stop="opposite_sidewalk" disabled>01 맞은편 보도</button><button data-stop="front_door_view" disabled>02 정문 앞</button><button data-stop="rear_door_view" disabled>03 뒷문 앞</button>
-  </nav><button id="tour" disabled>동선 따라 걷기</button><p id="route-status" role="status">약 100m · 외부 산책</p></aside>
-  <div class="bottom"><span>외관 참고 모델 · 일부 간판과 치수는 임시값</span><label>화질 <select id="quality"><option value="low">가볍게</option><option value="standard">선명하게</option></select></label></div>
-  <div class="touch-controls" aria-label="터치 이동"><button data-move="forward" aria-label="앞으로">↑</button><div><button data-move="left" aria-label="왼쪽">←</button><button data-move="back" aria-label="뒤로">↓</button><button data-move="right" aria-label="오른쪽">→</button></div></div>
-  <details class="sources"><summary>이 체험의 범위·출처</summary><p>2025년 국토지리정보원 1:1,000 도로·보도 자료와 기존 신영상가 외관 모델을 사용합니다. 실제 횡단보도 위치와 바닥 높이는 미확인입니다. 내부 이용·인구·차량·교통 시뮬레이션은 준비 중입니다.</p><p>기초 지도: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap 기여자 · ODbL</a>. 웹 엔진: Babylon.js (Apache-2.0).</p><output id="diagnostics">불러오는 중</output></details>
-  <noscript>이 체험은 JavaScript와 WebGL을 지원하는 브라우저가 필요합니다.</noscript>
-  <script src="./vendor/babylon.js"></script><script src="./vendor/gltf-loader.js"></script><script type="module" src="./main.js"></script>
-</body>
-</html>
+  <div id="hud">
+    <div class="objective glass"><span>목표</span><p id="objective">토스트 가게 들르기</p></div>
+    <section class="status-cluster" aria-label="생활 상태">
+      <div id="day-status" aria-live="polite"><span id="game-clock">09:00</span><strong id="game-money">₩10,000</strong><small id="inventory-count"></small></div>
+      <div class="shortcuts"><button id="view-mode" aria-pressed="false" title="C로 커서/화면 모드 전환"><kbd>C</kbd> 커서 모드</button><button id="map-button"><kbd>M</kbd> 지도/지점</button><button id="help"><kbd>ESC</kbd> 메뉴</button></div>
+    </section>
+    <section class="radar glass" aria-label="주변 지도"><canvas id="minimap" width="320" height="320" aria-label="실제 모델을 투영한 도로·보도, 위치 화살표와 상점 핀"></canvas><p id="area-name">구로1동 · 신영상가 앞</p></section>
+    <div id="reticle" aria-hidden="true"></div>
+    <button id="interact" class="interact glass" hidden><kbd>E</kbd> 토스트 가게 들어가기</button>
+    <div id="visit-toast" role="status" hidden></div>
+    <div class="touch-controls" aria-label="터치 이동"><button data-move="forward" aria-label="앞으로">↑</button><button data-move="sprint" aria-label="달리기">달리기</button><div><button data-move="left" aria-label="왼쪽">←</button><button data-move="back" aria-label="뒤로">↓</button><button data-move="right" aria-label="오른쪽">→</button></div></div>
+  </div>
+  <dialog id="pause-menu" aria-labelledby="menu-title">
+    <div class="menu-heading"><div><p class="eyebrow">GUIL 2026</p><h2 id="menu-title">잠시, 쉬어가기</h2></div><button id="resume" aria-label="산책 계속하기">계속하기 <kbd>ESC</kbd></button></div>
+    <div class="menu-grid"><section><h3>지도 · 산책 지점</h3><canvas id="large-map" width="700" height="700" aria-label="산책 구간 전체 지도"></canvas><p class="map-legend">▲ 현재 위치 · ● 토스트 가게 · N 북쪽</p></section>
+    <section class="menu-options"><nav aria-label="산책 시작 위치"><button data-stop="opposite_sidewalk" disabled>01 맞은편 보도</button><button data-stop="front_door_view" disabled>02 정문 앞</button><button data-stop="rear_door_view" disabled>03 뒷문 앞</button><button id="shop-stop" disabled>04 토스트 가게 앞</button></nav><button id="tour" disabled>동선 따라 걷기</button><p id="route-status" role="status">약 100m · 외부 산책</p>
+    <nav id="neighborhood-stops" aria-label="동네 지도 이동"></nav><p class="reference-note">동네 기본 맵 · 높이·창문은 임시 표현 · 이동 지점은 확인된 출입구가 아닙니다.</p>
+    <label class="quality-label">화질<select id="quality"><option value="standard" selected>기본 (부드럽게)</option><option value="low">가볍게</option></select></label>
+    <p class="controls-help">WASD / 방향키 이동 · Shift 달리기 · 1인칭으로 둘러보기<br>C 커서/화면 모드 · ESC 마우스 해제<br>화면 모드: 마우스로 둘러보기 · 커서 모드: UI 선택<br>E 가게 이용<br>M 지도 · 커서 모드에서 ESC 메뉴 / 가게 나가기</p>
+    <p class="reference-note">외관 참고 모델 · 일부 간판과 치수는 임시값</p>
+    </section></div>
+  <details class="sources"><summary>이 체험의 범위·출처</summary><p>국토지리정보원 2025년 1:1,000 수치지도의 도로·보도·건물 윤곽과 기존 신영상가 외관 모델을 사용합니다. 추가 상가의 높이와 창문은 도면의 층수를 바탕으로 단순화한 외형입니다. 실제 횡단보도 위치와 바닥 높이는 미확인입니다. 시민 3명과 토스트 가게 이용을 체험할 수 있습니다. 가로 화분·시민의 경로와 내부 일러스트·메뉴·가격·소요 시간은 시연용이며 실제 점포 정보가 아닙니다. 인구·차량·교통 시뮬레이션은 아직 없습니다.</p><p>기초 지도: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap 기여자 · ODbL</a>. 웹 엔진: Babylon.js (Apache-2.0).</p><output id="diagnostics">불러오는 중</output><button id="measure" type="button">이 화면 성능 측정</button><output id="benchmark" >같은 위치·화질에서 비교합니다.</output></details>
+  </dialog>
+  <dialog id="shop-dialog" aria-labelledby="shop-title">
+    <div class="shop-scene">
+      <div class="shop-scene-heading"><span>GUIL / LOCAL LIFE</span><strong>동네의 작은 아침</strong></div>
+      <svg viewBox="0 0 640 560" role="img" aria-label="따뜻한 햇빛이 들어오는 체험용 토스트 가게 일러스트">
+        <defs><linearGradient id="wall" x2="0" y2="1"><stop stop-color="#f6e8ce"/><stop offset="1" stop-color="#dfc69b"/></linearGradient><linearGradient id="floor" x2="0" y2="1"><stop stop-color="#ba906a"/><stop offset="1" stop-color="#e4c29a"/></linearGradient></defs>
+        <path fill="url(#wall)" d="M0 0h640v560H0z"/><path fill="url(#floor)" d="M0 380h640v180H0z"/>
+        <path d="M0 440h640M0 510h640M160 380L90 560M320 380v180M480 380l70 180" stroke="#9e7653" opacity=".3" stroke-width="3"/>
+        <rect x="28" y="70" width="212" height="260" rx="100" fill="#647c67"/>
+        <path d="M40 320V174a94 94 0 0 1 188 0v146" fill="#bfd4cc"/>
+        <path d="M40 260h188M134 80v240" stroke="#eee3c9" stroke-width="10"/>
+        <path d="M40 280l80-50 50 20 58-55v125H40" fill="#799586" opacity=".6"/>
+        <path d="M40 330l220 50 140 180H190z" fill="#fff3ca" opacity=".35"/>
+        <rect x="285" y="83" width="230" height="155" rx="10" fill="#587664"/><rect x="295" y="93" width="210" height="135" rx="6" fill="#284a40"/>
+        <text x="400" y="132" text-anchor="middle" fill="#fff3cf" font-size="23" font-family="sans-serif">오늘의 작은 행복</text>
+        <text x="400" y="174" text-anchor="middle" fill="#e9d7ac" font-size="17" font-family="sans-serif">TOAST + A LITTLE WALK</text>
+        <path d="M330 193h140" stroke="#c1a878" stroke-width="2"/>
+        <path d="M323 0v42M510 0v42" stroke="#4e5a4a" stroke-width="4"/><path d="M290 70q33-65 66 0zM477 70q33-65 66 0z" fill="#c88250"/>
+        <ellipse cx="431" cy="475" rx="155" ry="23" fill="#5b4034" opacity=".15"/>
+        <path d="M365 292q40-35 80 0l16 100H350z" fill="#dba476"/>
+        <path d="M376 288h58v104h-58z" fill="#42766b"/><circle cx="405" cy="255" r="32" fill="#d9a580"/>
+        <path d="M372 248q-1-46 35-38 35-2 31 42l-14-21-18 5-18-2z" fill="#493a31"/>
+        <circle cx="395" cy="256" r="2.8" fill="#473c35"/><circle cx="417" cy="256" r="2.8" fill="#473c35"/>
+        <path d="M398 272q8 7 15-1" fill="none" stroke="#9d5d43" stroke-width="3" stroke-linecap="round"/>
+        <rect x="265" y="355" width="335" height="126" rx="8" fill="#c38b60"/><path d="M285 377v90m25-90v90m25-90v90m25-90v90m25-90v90m25-90v90m25-90v90m25-90v90m25-90v90m25-90v90m25-90v90m25-90v90" stroke="#af754e" stroke-width="4"/>
+        <rect x="253" y="340" width="359" height="21" rx="6" fill="#f4dfb6"/>
+        <path d="M290 329v-32q-12-29 18-29h30q29 0 17 29v32z" fill="#b57541"/><path d="M296 321v-28q-8-17 15-17h23q22 0 15 17v28z" fill="#ecc98c"/>
+        <path d="M485 301h36l-5 37h-26z" fill="#f5ead3"/><path d="M486 299h36" stroke="#92603f" stroke-width="5"/>
+        <rect x="548" y="295" width="43" height="34" rx="4" fill="#48645b"/><path d="M569 329v12" stroke="#48645b" stroke-width="5"/>
+        <path d="M72 373h63l-9 68H82z" fill="#b97953"/><path d="M104 375v-73m0 35q-43-42-37-62 40 4 37 62m0 17q48-56 55-32-4 28-55 32" fill="#658360" stroke="#567450" stroke-width="4"/>
+        <text x="435" y="420" text-anchor="middle" fill="#fff4dc" font-size="22" font-family="sans-serif">토스트 가게</text>
+      </svg>
+      <p>실제 내부를 재현한 화면이 아닌 체험용 일러스트입니다.</p>
+    </div>
+    <div class="shop-panel">
+      <button id="leave-shop" class="close-shop" aria-label="가게 나가기">✕</button>
+      <p class="eyebrow">신영상가 · 가게 이용 체험</p><h2 id="shop-title">산책길에,<br>따뜻한 한 끼.</h2>
+      <p class="shop-greeting">어서 오세요. 어떤 메뉴로 준비해 드릴까요?</p>
+      <p id="shop-wallet"></p>
+      <div id="shop-menu"><button data-product="toast"><strong>따뜻한 토스트</strong><span>3,500원 · 5분</span></button><button data-product="set"><strong>토스트와 음료</strong><span>5,000원 · 7분</span></button></div>
+      <section id="receipt" hidden aria-live="polite"><span class="receipt-check">✓</span><h3>준비되었습니다!</h3><p id="receipt-detail"></p><p>소지품에 담았습니다. 다시 동네를 걸어볼까요?</p></section>
+      <button id="return-street" class="primary">거리로 돌아가기</button>
+      <p class="shop-note">가상 지갑으로 이용하는 체험입니다. 실제 결제·예약은 없으며 메뉴·가격·시간은 예시입니다. 새로고침하면 초기화됩니다.</p>
+    </div>
+  </dialog>
+  <noscript>JavaScript와 WebGL을 지원하는 브라우저가 필요합니다.</noscript>
+<script src="./vendor/babylon.js"></script><script src="./vendor/gltf-loader.js"></script><script type="module" src="./main.js"></script>
+</body></html>

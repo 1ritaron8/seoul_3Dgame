@@ -23,6 +23,16 @@ test('GLB is self-contained and source geometry/scale survive conversion', async
   assert.equal(createHash('sha256').update(data).digest('hex'), report.glb_sha256);
   assert.equal(report.blender_before.triangles, report.blender_after.triangles);
   assert(report.bounds_error_m < 0.001);
+  const primitives = json.meshes.flatMap(mesh => mesh.primitives);
+  assert.equal(primitives.length, report.optimization.primitives_after);
+  assert(primitives.length <= 50, 'render batches exceeded the single-block budget');
+  assert(json.materials.length <= 20);
+  assert(json.textures.length <= 12);
+  assert(data.length < 3_600_000, 'single-block GLB exceeded its download budget');
+  assert.equal(report.optimization.status, 'PASS_EXACT_TRIANGLES_AND_NORMALS');
+  assert.equal(report.optimization.triangle_signature, 'e394d99ac5300054eb73dd33ea55e34473009f9cdd9bb329836aba71646f9aad');
+  assert.equal(primitives.reduce((sum, p) => sum + json.accessors[p.indices].count / 3, 0), 15195);
+  assert(primitives.every(p => p.attributes.COLOR_0 !== undefined), 'ambient shading missing');
 });
 
 test('walk coordinates preserve original lengths, height and door relationships', async () => {

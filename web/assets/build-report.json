@@ -39,12 +39,66 @@
   },
   "bounds_error_m": 7.62939453125e-06,
   "source_image_count": 302,
-  "glb_bytes": 4422184,
-  "glb_sha256": "43a28f5a237b1ee69a9bfa56ef8ecf214046c30626ddaae483c856a108c16fc7",
+  "glb_bytes": 3425224,
+  "glb_sha256": "528de7daebdea94e5b6fc61431413ffdff45372f26a455507fd832ca36ad9752",
   "axis_conversion": "Blender (x,y,z) -> glTF (x,z,-y); metre scale preserved",
   "limitations": [
     "Reference geometry, not a surveyed 2026 reconstruction.",
     "Exterior only; storefront interactions and traffic are planned.",
     "Road crossing is not a verified crosswalk."
-  ]
+  ],
+  "optimization": {
+    "status": "PASS_EXACT_TRIANGLES_AND_NORMALS",
+    "triangle_signature": "e394d99ac5300054eb73dd33ea55e34473009f9cdd9bb329836aba71646f9aad",
+    "triangles": 15195,
+    "primitives_before": 291,
+    "primitives_after": 45,
+    "materials_before": 291,
+    "materials_after": 17,
+    "textures_before": 191,
+    "textures_after": 11,
+    "atlas_pages": [
+      [
+        2048,
+        2048
+      ],
+      [
+        2048,
+        2048
+      ],
+      [
+        2048,
+        2048
+      ],
+      [
+        2048,
+        2048
+      ],
+      [
+        2048,
+        2048
+      ],
+      [
+        2048,
+        1024
+      ]
+    ],
+    "sign_max_edge_px": 768,
+    "gutter_px": 8,
+    "atlas_artwork_pixel_checks": 98,
+    "ambient": {
+      "method": "offline_vertex_hemisphere_rays",
+      "rays": 12,
+      "radius_m": 2.4
+    },
+    "source_glb_sha256": "43a28f5a237b1ee69a9bfa56ef8ecf214046c30626ddaae483c856a108c16fc7",
+    "source_glb_bytes": 4422184,
+    "source_used_texture_pixels": 30901504,
+    "ceramic_pattern": {
+      "material": "Material_74",
+      "repeat_m": 0.64,
+      "status": "stylized_not_surveyed"
+    },
+    "note": "No geometry removed or rescaled. Printed signs made matte/opaque after alpha inspection; transparent/repeating surfaces stay separate."
+  }
 }
