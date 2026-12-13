@@ -1,0 +1,133 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>구로1동 · 공간과 입점업체</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#193e3a;background:#f6f6f1;font:14px/1.55 "Malgun Gothic",sans-serif;letter-spacing:-.02em}button,input,select{font:inherit;color:inherit;border:1px solid #d4ded8;background:white;border-radius:8px;padding:9px 12px}button{cursor:pointer}button:hover,button:focus-visible{background:#e2efe8}header{padding:16px 26px;display:flex;align-items:center;justify-content:space-between;gap:12px;color:#fff;background:#133e3b}h1,h2,p{margin:0}h1{font-size:21px}small{font-size:12px;color:#58716d}header small{color:#c7dcd3}header b{color:#fcda9a}main{display:grid;grid-template-columns:minmax(0,1fr) minmax(388px,35vw);height:calc(100dvh - 83px);min-height:530px}#map{position:relative;overflow:hidden;background:#f5f6f3}canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}.controls,.zoom,#hint,.key{position:absolute;z-index:2;display:flex;gap:5px;align-items:center}.controls{left:16px;top:16px}.zoom{right:16px;top:16px}.zoom button{font-weight:bold}#hint{left:16px;bottom:14px;background:#193e3ae8;color:white;padding:8px 13px;border-radius:9px;font-size:12px;pointer-events:none}.key{right:16px;bottom:14px;display:block;padding:10px 14px;background:#fffffff5;border:1px solid #d4ded8;border-radius:9px;font-size:12px;max-height:72%;overflow:auto;max-width:320px}.key summary{font-weight:bold;cursor:pointer}#legend{display:grid;gap:4px;margin:12px 0}.swatch{display:grid;grid-template-columns:12px 1fr auto;align-items:center;gap:7px}.swatch i{height:10px;border-radius:3px}.swatch span{color:#586b64}
+aside{background:#fff;border-left:1px solid #dae1db;display:flex;flex-direction:column;min-height:0}.search{padding:18px 20px 12px;display:grid;grid-template-columns:1fr auto;gap:8px;border-bottom:1px solid #e1e7e1}.search input{min-width:0;width:100%}.search select{max-width:135px}.search small{grid-column:1/-1}#list{overflow:auto;flex:1;padding:0 20px 18px}#list button{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;border:0;border-bottom:1px solid #e5ece7;border-radius:0;padding:13px 5px}#list button:hover{background:#eff6ef}#list button b{display:block;font-size:15px}em{font-style:normal;background:#e3efe9;border-radius:20px;min-width:44px;text-align:center;padding:4px 8px;white-space:nowrap;font-weight:bold}#detail{background:#edf4ed;border-bottom:1px solid #d8e1d9;padding:14px 20px}#detail h2{font-size:18px}#detail p{margin:4px 0}#back{float:right;font-size:12px}#detail[hidden]{display:none}.store{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid #e3ece5;padding:11px 4px}.store strong{display:block}.store small{font-size:12px}.store em{font-weight:400;background:#f1f2eb;font-size:12px}.sources{padding:10px 20px 14px;background:#fbfbf7;border-top:1px solid #e3e6e1;color:#586b64;font-size:12px}.sources summary{cursor:pointer;color:#19413a;font-weight:bold}a{color:#245e55}#legend b{font-variant-numeric:tabular-nums}#hint:empty{display:none}
+@media(max-width:800px){header{display:block;padding:12px 15px}h1{font-size:18px}header div:last-child{font-size:12px}main{display:block;height:auto}#map{height:54vh;min-height:355px}aside{height:76vh}.controls,.zoom{top:9px}.controls{left:8px}.zoom{right:8px}#map button,#map select{font-size:12px;padding:7px}.key{right:8px;bottom:8px}#hint{left:8px;bottom:8px;max-width:60%}.search{padding:12px}.sources{padding:8px 12px}}
+</style>
+<header><div><h1>구로1동 <span style="color:#82b8a6">/</span> 공간과 입점업체</h1><small>상가업소 기준 2026.09.30 · 서울특별시 구로구</small></div><div id="summary"></div></header>
+<main><section id="map" aria-label="지도"><canvas id="canvas" aria-label="구로1동 용도별 지도. 점을 선택하거나 오른쪽 목록에서 주소를 선택하세요."></canvas>
+<div class="controls"><select id="boundary" aria-label="지도 경계"><option>2026.10 게임 기준</option><option>2025 국토지리정보원</option></select></div>
+<div class="zoom"><button id="plus" aria-label="확대">＋</button><button id="minus" aria-label="축소">−</button><button id="home">전체</button></div>
+<div id="hint">휠로 확대 · 끌어서 이동 · 점 선택</div>
+<details class="key"><summary>범례와 면적</summary><div id="legend"></div><small>격자 중심을 기준으로 한 추정 면적입니다. 도로 구역에는 차로 이외의 포장도 포함될 수 있습니다.</small></details></section>
+<aside><div class="search"><input type="search" id="find" placeholder="업체명, 건물명, 업종, 주소" aria-label="업체나 주소 검색"><select id="kind" aria-label="업종"><option value="">모든 업종</option></select><small id="count"></small></div>
+<section id="detail" hidden><button id="back">목록</button><h2></h2><p></p><small></small></section><div id="list"></div>
+<details class="sources"><summary>자료 출처와 확인 범위</summary>
+<p>건물관리번호로 묶은 주소 단위 자료입니다. 점은 건물 후보 중심 또는 주소 대표 좌표이며 출입구와 일치하지 않을 수 있습니다. 외관 대조는 건물에만 적용합니다. 현재 영업 여부와 점포별 호실은 미확인입니다.</p>
+<p>배경은 1m 단위 평면 분류입니다. 도로·보도·건물 및 입체 시설은 표시 우선순위를 따릅니다. 주차면은 기존 관찰 추정을 포함합니다. 구일로 133의 구로2동 3건은 제외했습니다.</p>
+<a href="https://www.data.go.kr/data/15083033/fileData.do">소상공인시장진흥공단</a> · <a href="https://map.ngii.go.kr/">국토지리정보원</a> · <a href="https://github.com/vuski/admdongkor/tree/master/ver20261001">행정동 경계</a> · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap 기여자 · ODbL</a></details></aside></main>
+<script>
+const {places,survey,images}=__DATA__;
+const $=s=>document.querySelector(s),canvas=$('#canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true});
+const fmt=n=>n.toLocaleString('ko-KR'),bitmaps=images.map(src=>{const image=new Image();image.src='data:image/png;base64,'+src;return image});
+const [west,north]=survey.northWest, W=survey.width,H=survey.height;
+let mode=0,selected=null,shown=[],zoom=1,ox=0,oy=0,drag=null,dpr=1,scale=1;
+const point=([x,y])=>[(x-west)*scale+ox,(north-y)*scale+oy];
+const isChecked=g=>g.status==='외관 대조',inRegion=g=>mode?g.ngii:g.within;
+const label=g=>g.name||g.address;
+const pointStyle=g=>!inRegion(g)?'#a5453b':isChecked(g)?'#a45225':'#154c47';
+const el=(tag,t)=>{const e=document.createElement(tag);e.textContent=t;return e};
+$('#summary').innerHTML='<b>'+survey.shopCount+'건</b>의 업소 기록　·　건물관리번호 <b>'+places.length+'개</b>';
+for(const sector of [...new Set(places.flatMap(g=>g.shops.map(s=>s.sector)))].sort())$('#kind').append(el('option',sector));
+function draw(){
+  const width=canvas.clientWidth,height=canvas.clientHeight;
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,width,height);
+  ctx.imageSmoothingEnabled=scale<1.5;
+  if(bitmaps[mode].complete)ctx.drawImage(bitmaps[mode],ox,oy,W*scale,H*scale);
+  if(selected){
+    ctx.setLineDash(isChecked(selected)?[]:[5,3]);ctx.strokeStyle='#142f2f';ctx.fillStyle='#ffc14e99';ctx.lineWidth=2;
+    for(const a of selected.matches){ctx.beginPath();for(const r of a.rings){r.forEach((p,i)=>i?ctx.lineTo(...point(p)):ctx.moveTo(...point(p)));ctx.closePath()}ctx.fill('evenodd');ctx.stroke()}
+    ctx.setLineDash([]);
+  }
+  const targets=selected?[selected]:shown.map(r=>r.place);
+  for(const g of targets){
+    const [x,y]=point(g.anchor);ctx.beginPath();ctx.arc(x,y,selected?7:5.6,0,Math.PI*2);
+    ctx.fillStyle=selected?'#bd591f':pointStyle(g);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=1.6;ctx.stroke();
+  }
+  const labels=selected?[selected]:targets.filter(g=>zoom>=3||['구일로4길 30','구일로10길 27','구일로8길 92','구일로2길 60','가마산로 77'].includes(g.address));
+  const boxes=[];ctx.font='bold 12px Malgun Gothic, sans-serif';
+  for(const g of labels){
+    const [x,y]=point(g.anchor),t=label(g),w=ctx.measureText(t).width+16;
+    const left=x+w+12>width?x-w-10:x+10,top=y-12;
+    if(boxes.some(([l,u,r,v])=>left<r&&left+w>l&&top<v&&top+24>u))continue;
+    boxes.push([left,top,left+w,top+24]);ctx.fillStyle='#fffffff2';ctx.fillRect(left,top,w,24);
+    ctx.fillStyle='#143c38';ctx.fillText(t,left+8,top+16);
+  }
+  const m=[200,100,50,20,10,5].find(n=>n*scale<120)||5;
+  ctx.fillStyle='#193e3a';ctx.fillRect(20,81,m*scale,2);ctx.fillText(m+' m',20,77);
+  ctx.fillText('N  ↑',width-49,79);
+}
+function fit(){
+  dpr=Math.min(2,devicePixelRatio||1);
+  const w=canvas.clientWidth,h=canvas.clientHeight;
+  canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
+  scale=Math.min((w-32)/W,(h-48)/H);ox=(w-W*scale)/2;oy=(h-H*scale)/2;zoom=1;
+  if(selected)focusPlace(selected);else draw();
+}
+function focusPlace(g){
+  zoom=Math.min(40,Math.max(4,5/scale));scale*=zoom;
+  ox=canvas.clientWidth/2-(g.anchor[0]-west)*scale;
+  oy=canvas.clientHeight/2-(north-g.anchor[1])*scale;draw();
+}
+function magnify(f,x=canvas.clientWidth/2,y=canvas.clientHeight/2){
+  const next=Math.max(.75,Math.min(56,zoom*f)),ratio=next/zoom;
+  ox=x-(x-ox)*ratio;oy=y-(y-oy)*ratio;scale*=ratio;zoom=next;draw();
+}
+function legend(){
+  const panel=$('#legend');panel.replaceChildren();
+  const areas=mode?survey.govAreas:survey.areas;
+  for(const [k,[name,color]] of Object.entries(survey.legend)){
+    const row=el('div','');row.className='swatch';
+    const i=el('i','');i.style.background=color;
+    row.append(i,el('span',name),el('b',fmt(areas[k])+' ㎡'));panel.append(row);
+  }
+  panel.append(el('small','갈색 점은 외관을 대조한 건물, 붉은 점은 선택한 경계 밖에 찍힌 주소입니다.'));
+}
+function render(){
+  const q=$('#find').value.toLowerCase().replace(/\s/g,''),kind=$('#kind').value;
+  shown=places.map(place=>({place,rows:place.shops.filter(r=>(!kind||r.sector===kind)&&
+    [place.address,place.name,r.name,r.kind,r.sector].join(' ').toLowerCase().replace(/\s/g,'').includes(q))}))
+    .filter(p=>p.rows.length).sort((a,b)=>b.rows.length-a.rows.length);
+  const list=$('#list');list.replaceChildren();list.scrollTop=0;
+  $('#count').textContent=shown.length+'개 주소 · '+shown.reduce((s,a)=>s+a.rows.length,0)+'건　|　'+(selected?'선택한 주소의 업체':'지도의 점 또는 주소를 선택하세요');
+  $('#detail').hidden=!selected;
+  if(selected){
+    $('#detail h2').textContent=label(selected);
+    $('#detail p').textContent=(selected.name?selected.address+' · ':'')+selected.status;
+    $('#detail small').textContent=(inRegion(selected)?'':'대표 좌표가 경계 밖입니다. ')+(selected.matches.length?'외곽선 후보 '+selected.matches.length+'개 · ':'건물 미연결 · ')+(isChecked(selected)?'점포별 위치는 별도 확인이 필요합니다.':'동·출입구 확인 필요');
+    if(selected.pointCount>1)$('#detail small').textContent+=' · 주소 좌표 '+selected.pointCount+'종';
+    for(const r of shown.find(a=>a.place===selected).rows){
+      const e=el('div',''),title=el('div','');e.className='store';
+      title.append(el('strong',r.name),el('small',r.kind+(r.crossCheck?' · '+r.crossCheck:'')));
+      e.append(title,el('em',r.level));list.append(e);
+    }
+  }else for(const {place:g,rows} of shown){
+    const e=el('button',''),t=el('span','');
+    t.append(el('b',label(g)),el('small',(g.name?g.address+' · ':'')+g.status+(inRegion(g)?'':' · 경계 밖')));
+    e.append(t,el('em',rows.length+'건'));e.onclick=()=>choose(g);list.append(e);
+  }
+  if(!shown.length)list.append(el('p','해당하는 업체가 없습니다. 검색어나 업종을 바꿔 보세요.'));
+  draw();
+}
+function choose(g){selected=g;render();fit()}
+$('#back').onclick=()=>choose(null);
+$('#home').onclick=()=>{$('#find').value='';$('#kind').value='';choose(null)};
+$('#find').oninput=$('#kind').onchange=()=>choose(null);
+$('#plus').onclick=()=>magnify(1.5);$('#minus').onclick=()=>magnify(1/1.5);
+$('#boundary').onchange=()=>{mode=$('#boundary').selectedIndex;legend();render()};
+canvas.addEventListener('wheel',e=>{e.preventDefault();magnify(e.deltaY<0?1.25:.8,e.offsetX,e.offsetY)},{passive:false});
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=[e.offsetX,e.offsetY,ox,oy]};
+canvas.onpointermove=e=>{if(drag){ox=drag[2]+e.offsetX-drag[0];oy=drag[3]+e.offsetY-drag[1];draw();return}
+ const p=ctx.getImageData(Math.floor(e.offsetX*dpr),Math.floor(e.offsetY*dpr),1,1).data;
+ const hex='#'+[...p.slice(0,3)].map(v=>v.toString(16).padStart(2,'0')).join('');
+ const k=Object.values(survey.legend).find(([,v])=>v===hex);
+ $('#hint').textContent=k?k[0]:'휠로 확대 · 끌어서 이동 · 점 선택'};
+canvas.onpointercancel=()=>drag=null;
+canvas.onpointerup=e=>{if(!drag)return;const shift=Math.hypot(e.offsetX-drag[0],e.offsetY-drag[1]);drag=null;if(shift>5)return;
+ const closest=shown.map(({place:g})=>{const [x,y]=point(g.anchor);return [Math.hypot(e.offsetX-x,e.offsetY-y),g]}).sort((a,b)=>a[0]-b[0])[0];
+ if(closest&&closest[0]<15)choose(closest[1]);else if(selected)choose(null)};
+addEventListener('resize',fit);
+for(const img of bitmaps)img.onload=draw;
+legend();fit();render();
+</script></html>

@@ -1,80 +1,137 @@
-import {batch,paint,seeded} from './street-kit.js';
+import {seeded} from './street-kit.js';
+import {court} from './rear-parking.js';
 
-// Seasonal dressing only. Locations leave the door approaches and pedestrian tracks open.
+// street-plants.glb is local, unit-height and shared. CC0 sources:
+// Quaternius Leafy Trees https://kitpile.com/en/assets/leafy-trees-42
+// Kenney Nature Kit 2.1 https://kenney.nl/assets/nature-kit
+// Three tree silhouettes retain the leaf mask. Bark, shrubs, grass and
+// flowers use vertex colours instead of the source normal and bark maps.
+const {north,south,east}=court;
 export const trees=[
-  [-40,-11,.12,6],[-40,10,.12,6.8],
-  [-38.55,-20,.12,7.8],[-38.4,-32,.12,7.2],[-36.95,23,.12,7.1],
+  [-40,-11,.12,6],[-38.88,10,.12,6.8],
+  [-39.08,-20,.12,7.8],[-39.55,-32,.12,7.2],[-36.95,23,.12,7.1],
   [-24.05,-10.1,.12,6.8],[-23.84,8.2,.12,6.5],
-  [-26,-24,.12,7],[-26,-35,.12,7.2],
+  [-25.36,-24,.12,7],[-26,-35,.12,7.2],
   [-15.8,14.7,-.12,7.3],[-6,14.8,-.12,8.2],[3.5,14,-.12,8.7],
-  [13,13.65,-.12,7.2],[21,10.1,-.12,7.9],[31,7,-.12,8.2],
-  [31,-7,-.12,7],[29,-19,-.12,8],[19,-19,-.12,7.5],[9,-20,-.12,8],
+  [13,13.65,-.12,7.2],[21,10.1,-.12,7.9],
+  [30.1,south+1,-.12,8.2],[37.1,south+1,-.12,7.2],
+  [east+1,3,-.12,8.6],[east+1,-3.5,-.12,7.4],[east+1,-9,-.12,8.9],
+  [31,north-1,-.12,7],[38,north-1,-.12,8.3],
+  [29,-19,-.12,8],[19,-19,-.12,7.5],[9,-20,-.12,8],
   [-1,-21,-.12,7],[-17,22,-.12,7.3],[1,24,-.12,8],[9,24,-.12,8],
   [25,23,-.12,8],[33,23,-.12,9],[41,22,-.12,7.6],
 ];
 
-function branchTexture(B,scene){
-  const random=seeded(814);
-  return paint(B,scene,'summer-leaves',256,256,c=>{
-    for(let n=0;n<44;n++){
-      const t=random()*6.283, r=28+random()*81;
-      const x=128+r*Math.cos(t), y=128+r*Math.sin(t);
-      c.beginPath();c.moveTo(128,128);c.quadraticCurveTo(x,128,x,y);
-      c.strokeStyle='#776b4a';c.lineWidth=1.6;c.stroke();
-      for(let k=0;k<17;k++){
-        const a=random()*6.28,dr=random()*24;
-        const X=x+dr*Math.cos(a),Y=y+dr*Math.sin(a);
-        if(Math.hypot(X-128,Y-128)>119)continue;
-        const light=Math.floor(99+random()*124);
-        c.fillStyle='rgb('+light+','+Math.floor(light*1.08)+','+Math.floor(light*.86)+')';
-        c.beginPath();c.ellipse(X,Y,4+random()*6,2.2+random()*3.5,a,0,6.29);c.fill();
-      }
-    }
-  });
+export async function loadGreenery(B,scene){
+  if(!scene.getEngine().getCaps().instancedArrays)return null;
+  const result=await B.SceneLoader.ImportMeshAsync('', './assets/', 'street-plants.glb', scene);
+  return result.meshes.filter(mesh=>mesh.getTotalVertices()>0);
 }
 
-export function addGreenery(B,scene,shadows,wood,solid) {
-  const leaves=batch(B,scene,'street-canopies'),random=seeded(141);
-  const tones=[0x628841,0x85a84d,0xb2c65d,0xd4d671,0x627f54,0x87b060];
-  function cluster(x,y,z,size,tint){
-    for(let j=0;j<2;j++){
-      const angle=random()*Math.PI, tilt=(j===0?.52:1+random()*.5);
-      const X=Math.cos(angle)*size,Z=Math.sin(angle)*size;
-      const a=-Z*Math.cos(tilt),b=size*Math.sin(tilt),c=X*Math.cos(tilt);
-      leaves.quad([x-X-a,y-b,z-Z-c],[x+X-a,y-b,z+Z-c],[x+X+a,y+b,z+Z+c],[x-X+a,y+b,z-Z+c],tint);
+// Very old WebGL contexts and a failed model request still need a visible
+// canopy for every solid trunk. Share the same static street batch.
+function simpleTree(wood,x,y,z,h){
+  const crown=y+h*.52;
+  wood.rod([x,y,z],[x,crown,z],.17,0x705746,.092);
+  for(let i=0;i<4;i++){
+    const a=i*2.4, r=i===3?0:h*.117;
+    const X=x+r*Math.cos(a), Z=z+r*Math.sin(a);
+    const center=crown+h*(i===3?.266:.12),width=h*.173;
+    const color=[0x53735b,0x678561,0x59775e,0x758b62][i];
+    wood.rod([x,crown-.32,z],[X,center,Z],.07,0x705746,.025,5);
+    wood.rod([X,center-width,Z],[X,center,Z],.06,color,width);
+    wood.rod([X,center,Z],[X,center+width,Z],width,color,.02);
+  }
+}
+
+// Planting is decorative, not part of the building or road survey. Tree roots
+// stay on the existing walk levels. The hedges sit beyond the parking fence.
+export function addGreenery(B,scene,shadows,wood,solid,models,frontY){
+  const random=seeded(141), groups=new Map();
+  function plant(name,x,y,z,h,spread=1){
+    const m=B.Matrix.Compose(new B.Vector3(h*spread,h,h*spread),
+      B.Quaternion.RotationYawPitchRoll(random()*Math.PI*2,0,0),new B.Vector3(x,y,z));
+    if(!groups.has(name))groups.set(name,[]);
+    groups.get(name).push(...m.m);
+  }
+  function border(x,z,X,Z,width){
+    const length=Math.hypot(X-x,Z-z),angle=Math.atan2(Z-z,X-x);
+    const dx=(X-x)/length,dz=(Z-z)/length;
+    const strip=(offset,w,h,y,color)=>wood.box((x+X)/2-dz*offset,y,(z+Z)/2+dx*offset,length,h,w,color,angle);
+    strip(0,width,.10,-.07,0x524b33);
+    for(const s of [-1,1])strip(width*.5*s,.092,.14,-.05,0xada99b);
+    for(const end of [[x,z],[X,Z]]) wood.box(end[0],-.05,end[1],.092,.14,width,0xada99b,angle);
+    for(let at=.22;at<length-.16;at+=.46+random()*.4){
+      const shift=(random()-.5)*width*.39;
+      const u=x+at*dx-dz*shift,v=z+at*dz+dx*shift;
+      if(random()>.16)plant('shrub',u,-.06,v,.42+random()*.33,.81);
+      const edge=(random()<.5?-.35:.35)*width;
+      plant('grass',x+at*dx-dz*edge,-.03,z+at*dz+dx*edge,.18+random()*.23,.87);
+      if(random()<.11)plant('flowers',u,-.03,v,.28+random()*.15);
     }
   }
-  for(const [x,z,y,h] of trees){
-    const height=h*.45,lean=random()*.35-.17;
-    const crown=[x+lean,y+height,z-.12];
-    wood.rod([x,y,z],crown,h*.024,0x675748,h*.015,9);
-    wood.rod(crown,[x,y+h*.92,z],.1,0x695646,.025);
-    wood.box(x,y+.015,z,1.16,.04,1.16,0x4a4135);
-    for(let j=-5;j<=5;j++)wood.box(x+j*.103,y+.04,z,.043,.03,1.15,0x393e3b);
+  border(-16.6,14.98,18.9,13.56,1.16);
+  border(-2,-20.1,29.8,-19.5,1.26);
+  border(22.3,north-1,east+1,north-1,1.5);
+  border(east+1,north-.25,east+1,south+.25,1.5);
+  border(28.25,south+1,east+1,south+1,1.5);
+
+  const types=['round','slender','oval'];
+  trees.forEach(([x,z,y,h],i)=>{
+    const type=types[(i+Math.floor(i/4))%3];
+    plant(type,x,y,z,h,1.03+random()*.22);
     solid(x,z,.35,.35,y);
-    for(let j=0;j<12;j++){
-      const a=j*2.4+random()*.46,r=h*(.15+random()*.16)*(1-j*.036);
-      const X=x+Math.cos(a)*r,Z=z+Math.sin(a)*r;
-      const Y=y+h*(.53+.032*j+random()*.075);
-      const base=[x+lean,y+height-.46+j*h*.021,z-.12];
-      const fork=[x+(X-x)*.6,Y-h*.15,z+(Z-z)*.62];
-      wood.rod(base,fork,.067,0x615241,.045,5);
-      wood.rod(fork,[X,Y,Z],.046,0x675643,.017,5);
-      for(let k=0;k<2;k++){
-        const light=j>7?2+Math.floor(random()*2):Math.floor(random()*tones.length);
-        cluster(X+random()-.5,Y+random()-.5,Z+random()-.5,h*(.118+random()*.061),tones[light]);
+    if(y>0){
+      wood.box(x,y+.015,z,1.16,.04,1.16,0x4a4135);
+      for(let j=-5;j<=5;j++)wood.box(x+j*.103,y+.04,z,.043,.03,1.15,0x393e3b);
+      for(let j=0;j<6;j++){
+        const a=6.28*random();
+        plant('grass',x+.33*Math.cos(a),y+.042,z+.33*Math.sin(a),.11+random()*.13);
       }
     }
+    if(!models)simpleTree(wood,x,y,z,h);
+  });
+  for(const [x,z,y] of [[-19.96,-8.52,frontY],[-19.93,-5.69,frontY],[-19.89,4.88,frontY],[19.12,-1.2,-.12]]){
+    // Use a thin stoneware lip and a solid top instead of an open cylinder.
+    wood.rod([x,y,z],[x,y+.039,z],.176,0x534336,.179,16);
+    wood.rod([x,y+.035,z],[x,y+.35,z],.173,0x9b6d58,.235,16);
+    wood.rod([x,y+.324,z],[x,y+.37,z],.245,0xb38467,.245,16);
+    const pt=(r,a)=>[x+r*Math.cos(a),y+.37,z+r*Math.sin(a)];
+    for(let k=0;k<16;k++){
+      const a=k*Math.PI/8,b=a+Math.PI/8;
+      wood.quad(pt(.211,a),pt(.211,b),pt(.245,b),pt(.245,a),0xd0a383);
+      wood.quad(pt(0,0),pt(.211,b),pt(.211,a),pt(0,0),0x493a30);
+    }
+    plant('flowers',x,y+.352,z,.375);
+    plant('grass',x,y+.356,z,.245,.75);
   }
-  // Low planting in the setback on the apartment side, with a break for the rear approach.
-  for(const [x,z,dx,dz,count] of [[-16,14.9,.55,-.024,66],[28,-20,-.6,0,49],[32,7,0,-.6,23]]){
-    for(let i=0;i<count;i++)cluster(x+i*dx,random()*.5+.18,z+i*dz,.54+random()*.33,tones[i%6]);
+  if(!models)return;
+
+  const tones={round:'#587d5c',slender:'#436c55',oval:'#718657'};
+  for(const mesh of models){
+    const [,name,part]=mesh.name.split('-');
+    const matrices=groups.get(name);
+    const tree=!!part,crown=part==='crown';
+    const material=new B.StandardMaterial(mesh.name,scene);
+    material.specularColor=B.Color3.Black();
+    material.backFaceCulling=false;material.twoSidedLighting=true;
+    if(crown){
+      // Use the source alpha as a cutout. StandardMaterial tints the leaves
+      // directly, avoiding a second sRGB conversion of the GLB's dark green.
+      material.opacityTexture=mesh.material.albedoTexture;
+      material.twoSidedLighting=false;
+      material.transparencyMode=B.Material.MATERIAL_ALPHATEST;
+      material.alphaCutOff=.43;
+      material.diffuseColor=B.Color3.FromHexString(tones[name]);
+      material.emissiveColor=new B.Color3(.076,.10,.072);
+    }else if(!tree){
+      material.diffuseColor=new B.Color3(.73,.80,.91);
+      material.emissiveColor=new B.Color3(.053,.069,.065);
+    }
+    mesh.material=material;mesh.isPickable=false;mesh.receiveShadows=!crown;
+    mesh.thinInstanceSetBuffer('matrix',new Float32Array(matrices),16,true);
+    mesh.computeWorldMatrix(true);mesh.freezeWorldMatrix();
+    mesh.addLODLevel(tree?205:112,null);
+    if(tree||name==='shrub')shadows.addShadowCaster(mesh,false);
   }
-  for(const [x,z] of [[-19.96,-8.52],[-19.93,-5.69],[-19.89,4.88],[18.94,-1.2]]){
-    wood.rod([x,-.115,z],[x,.42,z],.21,0x9d6141,.28,10);
-    for(let j=0;j<5;j++)cluster(x+random()*.27-.13,.5+random()*.21,z+random()*.27-.13,.28,tones[j%5]);
-  }
-  const mesh=leaves.finish({texture:branchTexture(B,scene),cutout:true,shadows,receive:false});
-  mesh.material.emissiveColor=new B.Color3(.06,.085,.022);
-  mesh.material.twoSidedLighting=true;
 }

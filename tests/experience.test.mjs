@@ -37,6 +37,12 @@ test('three citizens stay grounded, animate, turn around and yield to player wit
     for(let i=0;i<120;i++) crowd.update(1/60,{x:start.x,z:start.z+.5});
     assert(first.walker.body.position.equalsWithEpsilon(start,.01));
     assert.equal(crowd.blocks({x:start.x,y:.12,z:start.z-1},0,.6),true);
+    // Reproduce the front-door crossing where both walkers previously waited forever.
+    const player={x:start.x-.49,z:start.z+.45};
+    assert(crowd.blocks(player,.1,0));
+    for(let i=0;i<60;i++)crowd.update(1/60,player,true);
+    assert(!crowd.blocks(player,.1,0));
+    assert(first.walker.body.position.z<start.z);
     for(let i=0;i<3600;i++) crowd.update(1/60,{x:-40,z:0});
     for(const c of crowd.citizens) {
       const pos=c.walker.body.position;

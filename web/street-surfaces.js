@@ -38,7 +38,7 @@ export function streetSurfaces(B,scene,surfaces) {
       ctx.fillStyle=j%2?'#1513220a':'#e1faf708';
       ctx.beginPath();ctx.ellipse(x,y,random()*34,random()*55,0,0,7);ctx.fill();
     }
-    grain(ctx,512,48,random);
+    grain(ctx,512,23,random);
   });
   for(const mesh of surfaces){
     const mat=mesh.material;

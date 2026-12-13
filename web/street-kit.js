@@ -49,15 +49,15 @@ export function batch(B, scene, name) {
       oldA=A;oldB=D;
     }
   }
-  function finish({texture, cutout=false, luminous=0, shadows, receive=true}={}) {
+  function finish({texture, cutout=false, luminous=0, shadows, receive=true, material}={}) {
     if(!positions.length)return;
     const mesh=new B.Mesh(name,scene), data=new B.VertexData();
     data.positions=positions;data.indices=indices;data.colors=colors;data.uvs=uvs;
     data.normals=[];
     B.VertexData.ComputeNormals(positions,indices,data.normals,{useRightHandedSystem:false});
     data.applyToMesh(mesh);
-    const mat=new B.StandardMaterial(name,scene);
-    mat.specularColor=B.Color3.Black();
+    const mat=material ?? new B.StandardMaterial(name,scene);
+    if(!material)mat.specularColor=B.Color3.Black();
     if(texture)mat.diffuseTexture=texture;
     if(cutout) {
       texture.hasAlpha=true;texture.anisotropicFilteringLevel=1;

@@ -183,7 +183,7 @@ export function createCitizens(B, scene, surfaces, resident=null) {
     citizens.push({ root, body, arms, legs, animate, walker, x, minZ, maxZ,
       direction: i === 1 ? -1 : 1, speed: animate ? 1.12 : .75 + i * .08, phase: i * 2, pause: i === 2 ? 2 : 0, walked: 0 });
   }
-  function update(dt, player) {
+  function update(dt, player, onTour=false) {
     if(dt<=0)return;
     // All three paths are on this one block.
     const nearby=Math.abs(player.x+23)<145 && Math.abs(player.z)<145;
@@ -193,9 +193,13 @@ export function createCitizens(B, scene, surfaces, resident=null) {
       const pos = person.walker.body.position;
       const aheadZ = pos.z + person.direction * .6;
       const nearPlayer = Math.hypot(player.x - pos.x, player.z - aheadZ) < .9;
+      // At a crossing the guided walker cannot steer around a waiting pedestrian.
+      // Let the citizen walk away along their own path, keeping both collision checks.
+      const yieldToTour = onTour && nearPlayer && Math.hypot(player.x-pos.x,player.z-pos.z)<.84;
+      if (yieldToTour && (player.z-pos.z)*person.direction>0) person.direction*=-1;
       let distance = 0;
       if (person.pause > 0) person.pause -= dt;
-      else if (!nearPlayer) {
+      else if (!nearPlayer || yieldToTour) {
         const end = person.direction > 0 ? person.maxZ : person.minZ;
         const step = person.direction * Math.min(Math.abs(end - pos.z), dt * person.speed);
         distance = person.walker.move(0, step);

@@ -14,7 +14,7 @@
       <div id="day-status" aria-live="polite"><span id="game-clock">09:00</span><strong id="game-money">₩10,000</strong><small id="inventory-count"></small></div>
       <div class="shortcuts"><button id="view-mode" aria-pressed="false" title="C로 커서/화면 모드 전환"><kbd>C</kbd> 커서 모드</button><button id="map-button"><kbd>M</kbd> 지도/지점</button><button id="help"><kbd>ESC</kbd> 메뉴</button></div>
     </section>
-    <section class="radar glass" aria-label="주변 지도"><canvas id="minimap" width="320" height="320" aria-label="실제 모델을 투영한 도로·보도, 위치 화살표와 상점 핀"></canvas><p id="area-name">구로1동 · 신영상가 앞</p></section>
+    <section class="radar glass" aria-label="주변 지도"><canvas id="minimap" width="320" height="320" aria-label="도로·보도와 건물 윤곽, 위치 화살표, 상점 핀과 뒷문 주차장(P)"></canvas><p id="area-name">구로1동 · 신영상가 앞</p></section>
     <div id="reticle" aria-hidden="true"></div>
     <button id="interact" class="interact glass" hidden><kbd>E</kbd> 토스트 가게 들어가기</button>
     <div id="visit-toast" role="status" hidden></div>
@@ -22,14 +22,14 @@
   </div>
   <dialog id="pause-menu" aria-labelledby="menu-title">
     <div class="menu-heading"><div><p class="eyebrow">GUIL 2026</p><h2 id="menu-title">잠시, 쉬어가기</h2></div><button id="resume" aria-label="산책 계속하기">계속하기 <kbd>ESC</kbd></button></div>
-    <div class="menu-grid"><section><h3>지도 · 산책 지점</h3><canvas id="large-map" width="700" height="700" aria-label="산책 구간 전체 지도"></canvas><p class="map-legend">▲ 현재 위치 · ● 토스트 가게 · N 북쪽</p></section>
+    <div class="menu-grid"><section><h3>지도 · 산책 지점</h3><canvas id="large-map" width="700" height="700" aria-label="산책 구간 전체 지도"></canvas><p class="map-legend">▲ 현재 위치 · ● 토스트 가게 · P 뒷문 주차장 · N 북쪽</p></section>
     <section class="menu-options"><nav aria-label="산책 시작 위치"><button data-stop="opposite_sidewalk" disabled>01 맞은편 보도</button><button data-stop="front_door_view" disabled>02 정문 앞</button><button data-stop="rear_door_view" disabled>03 뒷문 앞</button><button id="shop-stop" disabled>04 토스트 가게 앞</button></nav><button id="tour" disabled>동선 따라 걷기</button><p id="route-status" role="status">약 100m · 외부 산책</p>
     <nav id="neighborhood-stops" aria-label="동네 지도 이동"></nav><p class="reference-note">동네 기본 맵 · 높이·창문은 임시 표현 · 이동 지점은 확인된 출입구가 아닙니다.</p>
     <label class="quality-label">화질<select id="quality"><option value="standard" selected>기본 (부드럽게)</option><option value="low">가볍게</option></select></label>
     <p class="controls-help">WASD / 방향키 이동 · Shift 달리기 · 1인칭으로 둘러보기<br>C 커서/화면 모드 · ESC 마우스 해제<br>화면 모드: 마우스로 둘러보기 · 커서 모드: UI 선택<br>E 가게 이용<br>M 지도 · 커서 모드에서 ESC 메뉴 / 가게 나가기</p>
     <p class="reference-note">외관 참고 모델 · 일부 간판과 치수는 임시값</p>
     </section></div>
-  <details class="sources"><summary>이 체험의 범위·출처</summary><p>국토지리정보원 2025년 1:1,000 수치지도의 도로·보도·건물 윤곽과 기존 신영상가 외관 모델을 사용합니다. 추가 상가의 높이와 창문은 도면의 층수를 바탕으로 단순화한 외형입니다. 실제 횡단보도 위치와 바닥 높이는 미확인입니다. 시민 3명과 토스트 가게 이용을 체험할 수 있습니다. 가로 화분·시민의 경로와 내부 일러스트·메뉴·가격·소요 시간은 시연용이며 실제 점포 정보가 아닙니다. 인구·차량·교통 시뮬레이션은 아직 없습니다.</p><p>기초 지도: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap 기여자 · ODbL</a>. 웹 엔진: Babylon.js (Apache-2.0).</p><output id="diagnostics">불러오는 중</output><button id="measure" type="button">이 화면 성능 측정</button><output id="benchmark" >같은 위치·화질에서 비교합니다.</output></details>
+  <details class="sources"><summary>이 체험의 범위·출처</summary><p>국토지리정보원 2025년 1:1,000 수치지도의 도로·보도·건물 윤곽과 기존 신영상가 외관 모델을 사용합니다. 추가 상가의 높이와 창문은 도면의 층수를 바탕으로 단순화한 외형입니다. 실제 횡단보도 위치와 바닥 높이는 미확인입니다. 시민 3명과 토스트 가게 이용을 체험할 수 있습니다. 뒷문 주차 구획·차량 배치와 식생은 연출용이며 실제 주차 가능 대수를 나타내지 않습니다. 시민의 경로와 내부 일러스트·메뉴·가격·소요 시간은 시연용이며 실제 점포 정보가 아닙니다. 인구·차량·교통 시뮬레이션은 아직 없습니다.</p><p>기초 지도: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap 기여자 · ODbL</a>. 웹 엔진: Babylon.js (Apache-2.0).</p><output id="diagnostics">불러오는 중</output><button id="measure" type="button">이 화면 성능 측정</button><output id="benchmark" >같은 위치·화질에서 비교합니다.</output></details>
   </dialog>
   <dialog id="shop-dialog" aria-labelledby="shop-title">
     <div class="shop-scene">

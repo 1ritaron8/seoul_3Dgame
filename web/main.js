@@ -2,6 +2,8 @@ import { createViewMode } from './view-mode.js';
 import { createNeighborhood, loadNeighborhoodData } from './neighborhood.js';
 import { followWalker } from './follow-camera.js';
 import { createRadar } from './hud.js';
+import { inRearParking } from './rear-parking.js';
+import { loadGreenery } from './street-green.js';
 import { addStreetDetails } from './street-details.js';
 import { createCitizens, loadResident } from './citizens.js';
 import { SHOP, createVisit, canEnterShop, clockText } from './experience.js';
@@ -184,17 +186,20 @@ async function boot() {
   if (!response.ok) throw new Error('동선 자료를 불러오지 못했습니다.');
   route = await response.json();
   if (route.coordinate_system !== 'GLTF_METERS_X_EAST_Y_UP_Z_SOUTH_RIGHT_HANDED') throw new Error('동선의 좌표계가 맞지 않습니다.');
-  const [mapData,result,resident] = await Promise.all([
+  const [mapData,result,resident,plants] = await Promise.all([
     loadNeighborhoodData(),
     B.SceneLoader.ImportMeshAsync('', './assets/', 'shinyeong.glb', scene),
     loadResident(B,scene).catch(error => {
       console.warn('주민 모델을 불러오지 못해 기본 보행자를 사용합니다.', error);
       return null;
+    }),
+    loadGreenery(B,scene).catch(error => {
+      console.warn('가로수와 화단 모델을 불러오지 못했습니다.', error);
+      return null;
     })
   ]);
   const surfaces = result.meshes.filter(mesh => mesh.getTotalVertices() > 0);
   neighborhood = mapData ? createNeighborhood(B, scene, mapData) : null;
-  const movementSurfaces = neighborhood ? [...surfaces, ...neighborhood.collision] : surfaces;
   const counts = mapData?.report.counts;
   const mapLabel = counts ? `지도 ${counts.apartment + counts.building + counts.commercial}개 건물` : '신영상가 구간';
   const destinations = document.querySelector('#neighborhood-stops');
@@ -203,9 +208,11 @@ async function boot() {
     document.querySelector('.reference-note').textContent = '신영상가 산책 구간 · 맞은편 보도부터 뒷문까지';
   }
   const shadows = finishMiniature(B, scene, sun, surfaces);
-  addStreetDetails(B, scene, surfaces, shadows, mapData ?? {features:[]});
+  const {apron} = addStreetDetails(B, scene, surfaces, shadows, mapData ?? {features:[]}, plants);
+  const walking = apron ? [...surfaces, apron] : surfaces;
+  const movementSurfaces = neighborhood ? [...walking, ...neighborhood.collision] : walking;
   walker = createWalker(B, scene, movementSurfaces, route.waypoints[0].position_m, { eyeHeight: route.eye_height_m });
-  citizens = createCitizens(B, scene, surfaces, resident);
+  citizens = createCitizens(B, scene, walking, resident);
   radar = createRadar(B, surfaces, mapData);
   for (const node of mapData?.nodes ?? []) {
     const button = document.createElement('button'); button.textContent = node.name;
@@ -277,7 +284,7 @@ async function boot() {
   engine.runRenderLoop(() => {
     if (document.hidden) return;
     dt = Math.min(engine.getDeltaTime() / 1000, .05);
-    if (uiState === 'play' || uiState === 'title') citizens.update(dt, walker.body.position);
+    if (uiState === 'play' || uiState === 'title') citizens.update(dt, walker.body.position, tourIndex !== null);
     const now=performance.now();
     const hidePrompt=uiState!=='play'||!canEnterShop(walker.body.position);
     if(interact.hidden!==hidePrompt)interact.hidden=hidePrompt;
@@ -286,7 +293,8 @@ async function boot() {
       toward.set(-Math.sin(camera.rotation.y),0,-Math.cos(camera.rotation.y));
       radar.update(walker.body.position, toward);
       const nearby = mapData?.nodes.length && mapData.nodes.reduce((a,b) => Math.hypot(b.position[0]-walker.body.position.x,b.position[2]-walker.body.position.z)<Math.hypot(a.position[0]-walker.body.position.x,a.position[2]-walker.body.position.z)?b:a);
-      const nextName = !nearby || Math.hypot(walker.body.position.x,walker.body.position.z)<100 ? '구로1동 · 신영상가 앞' : `구로1동 · ${nearby.name}`;
+      const nextName = inRearParking(walker.body.position) ? '신영상가 · 뒷문 주차장'
+        : !nearby || Math.hypot(walker.body.position.x,walker.body.position.z)<100 ? '구로1동 · 신영상가 앞' : `구로1동 · ${nearby.name}`;
       if(areaName.textContent!==nextName)areaName.textContent=nextName;
       lastMap=now;
     }

@@ -1,10 +1,9 @@
+import {court, rails} from './rear-parking.js';
 import { SHOP } from './experience.js';
-export const MAP_BOUNDS = Object.freeze({ x: -48, z: -43, span: 86 });
+export const MAP_BOUNDS = Object.freeze({ x: -48, z: -45, span: 90 });
 export function mapPoint(x, z, size) { return [(x - MAP_BOUNDS.x) / MAP_BOUNDS.span * size, (z - MAP_BOUNDS.z) / MAP_BOUNDS.span * size]; }
-export function createRadar(B, surfaces, neighborhood) {
-  if (neighborhood) return createNeighborhoodRadar(neighborhood);
-  const base = document.createElement('canvas'); base.width = base.height = 512;
-  const ctx = base.getContext('2d'); ctx.fillStyle = '#18262e'; ctx.fillRect(0,0,512,512);
+// Bake actual landmark triangles once for both map modes, including the rear extension.
+function drawSurfaces(B,ctx,surfaces,project,landmarkColor) {
   const ordered = [...surfaces].sort((a,b) => Number(a.name.startsWith('Shinyeong'))-Number(b.name.startsWith('Shinyeong')));
   for (const mesh of ordered) {
     if (mesh.name.includes('UnknownGround')) continue;
@@ -13,9 +12,9 @@ export function createRadar(B, surfaces, neighborhood) {
     const matrix=mesh.computeWorldMatrix(true), points=[];
     for(let i=0;i<vertices.length;i+=3) {
       const v=B.Vector3.TransformCoordinates(new B.Vector3(vertices[i],vertices[i+1],vertices[i+2]),matrix);
-      points.push(mapPoint(v.x,v.z,512));
+      points.push(project(v.x,v.z));
     }
-    ctx.fillStyle=mesh.name.startsWith('Shinyeong')?'#b1bbab':mesh.name.includes('Walkway')?'#70827f':'#354852';
+    ctx.fillStyle=mesh.name.startsWith('Shinyeong')?landmarkColor:mesh.name.includes('Walkway')?'#70827f':'#354852';
     ctx.beginPath();
     for(let i=0;i<indices.length;i+=3) {
       const a=points[indices[i]], b=points[indices[i+1]], c=points[indices[i+2]];
@@ -25,6 +24,32 @@ export function createRadar(B, surfaces, neighborhood) {
     }
     ctx.fill();
   }
+}
+
+function drawCourt(ctx,project) {
+  const {west,east,north,south}=court;
+  const [x,z]=project(west,north),[X,Z]=project(east,south);
+  const w=X-x;
+  ctx.save();
+  ctx.fillStyle='#425b66';ctx.fillRect(x,z,w,Z-z);
+  ctx.strokeStyle='#afc9ca';ctx.lineWidth=Math.max(1,w*.024);
+  ctx.beginPath();
+  for(const [a,b,c,d] of rails) {
+    ctx.moveTo(...project(a,b));ctx.lineTo(...project(c,d));
+  }
+  ctx.stroke();
+  ctx.fillStyle='#eefbf6';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.font='bold '+Math.round(w*.48)+'px sans-serif';
+  ctx.fillText('P', ...project(west+(east-west)*.58,(north+south)/2));
+  ctx.restore();
+}
+export function createRadar(B, surfaces, neighborhood) {
+  if (neighborhood) return createNeighborhoodRadar(B,surfaces,neighborhood);
+  const base = document.createElement('canvas'); base.width = base.height = 512;
+  const ctx = base.getContext('2d'); ctx.fillStyle = '#18262e'; ctx.fillRect(0,0,512,512);
+  const project=(x,z)=>mapPoint(x,z,512);
+  drawCourt(ctx,project);
+  drawSurfaces(B,ctx,surfaces,project,'#b1bbab');
   const canvases=[document.querySelector('#minimap'),document.querySelector('#large-map')];
   function update(position, forward) {
     for(const canvas of canvases) {
@@ -45,7 +70,7 @@ export function createRadar(B, surfaces, neighborhood) {
   return {update};
 }
 
-function createNeighborhoodRadar(data) {
+function createNeighborhoodRadar(B,surfaces,data) {
   const [minX,minZ,maxX,maxZ]=data.bounds;
   const span=Math.max(maxX-minX,maxZ-minZ), size=1536;
   const ox=(minX+maxX-span)/2, oz=(minZ+maxZ-span)/2;
@@ -61,8 +86,8 @@ function createNeighborhoodRadar(data) {
   c.strokeStyle='#e3c78c90';c.lineWidth=1.3;c.setLineDash([4,4]);
   for(const path of data.paths.filter(p=>p.kind==='path')) {c.beginPath();path.points.forEach(([x,z],i)=>i?c.lineTo(...project(x,z)):c.moveTo(...project(x,z)));c.stroke();}
   c.setLineDash([]);c.strokeStyle='#efc47d99';c.lineWidth=2;c.beginPath();data.boundary.forEach(([x,z],i)=>i?c.lineTo(...project(x,z)):c.moveTo(...project(x,z)));c.closePath();c.stroke();
-  // Landmark footprint stays in the preserved GLB; mark its actual local location.
-  c.fillStyle='#efc47d';c.fillRect(...project(-20,-20),25/span*size,40/span*size);
+  drawCourt(c,project);
+  drawSurfaces(B,c,surfaces.filter(m=>m.name.startsWith('Shinyeong')),project,'#efc47d');
   const commercialLabels = data.features.filter(f => f.kind === 'commercial' && f.name).map(f => {
     const ring=f.rings[0].slice(0,-1);
     const center=[0,1].map(axis => ring.reduce((sum,p)=>sum+p[axis],0)/ring.length);

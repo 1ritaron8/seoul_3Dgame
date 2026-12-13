@@ -10,7 +10,7 @@ export const panes = [
   [-19.33,-5.58, -19.33,-4.59, .275,2.51,1],
   [-19.33,-4.48, -19.33,-3.49, .275,2.51,2],
   [-18.85,-3.18, -18.85,-1.63, .18,2.68,3],
-  [-19.34,-1.10, -19.34,1.27, 1.8,2.53,4],
+  [-19.438,-1.09, -19.438,1.28, .155,2.53,4],
   [-19.32,1.94, -19.32,3.79, .57,2.5,5],
   [-19.33,3.82, -19.33,4.6, .57,2.5,5],
   [-19.34,5.08, -19.34,7.2, 1.22,2.5,4],
@@ -24,9 +24,104 @@ export const panes = [
   [18.754,-5.93,18.754,-6.53,.08,2.31,3],
 ];
 
+// The door centres and angles come from the original glass edges. The two
+// narrow rear panes belong to one doorway with one continuous reflection.
+export function entranceFrames() {
+  const [front,south,left,right]=panes.filter(p=>p[6]===3);
+  return [
+    [front, .12, 2.06], [south, .18, 2.07],
+    [[...left.slice(0,2),...right.slice(2)], .055, 2.03]
+  ].map(([[x,z,X,Z,,top],sill,height])=>({
+    x:(x+X)/2, z:(z+Z)/2, angle:Math.atan2(Z-z,X-x), width:Math.hypot(X-x,Z-z),
+    sill, top, head:sill+height
+  }));
+}
+
+function entrance(trim,panel,{x,z,angle,width,sill,head,top}) {
+  const dx=Math.cos(angle),dz=Math.sin(angle);
+  const at=(u,y,depth)=>[x+u*dx-depth*dz,y,z+u*dz+depth*dx];
+  const bar=(u,y,d,w,h,t,c)=>trim.box(...at(u,y,d),w,h,t,c,angle);
+  const half=width/2, steel=0x96a4a4,light=0xd0d1c6,seal=0x243138;
+  // Keep the glazing just outside the old surface trim. All hardware is
+  // decorative and shares the street batch. The walk mesh stays authoritative.
+  const [a,,b]=at(-half,0,.091),[A,,B]=at(half,0,.091);
+  panel([a,b,A,B,sill,top,3]);
+  bar(0,sill+.017,.085,width,.034,.205,steel);
+  bar(0,top-.026,.065,width+.065,.052,.16,steel);
+  bar(0,head,.088,width,.074,.124,seal);
+  bar(0,head,.127,width,.055,.065,steel);
+  bar(0,head+.019,.162,width,.009,.009,light);
+  const middle=(sill+head)/2;
+  bar(0,middle,.105,.067,head-sill,.04,seal);
+  for(const side of [-1,1]){
+    const outer=side*half;
+    bar(outer,(sill+top)/2,.069,.066,top-sill,.17,steel);
+    bar(outer-side*.035,(sill+top)/2,.116,.016,top-sill,.028,seal);
+    bar(side*.022,middle,.126,.024,head-sill-.06,.025,steel);
+    bar(outer/2,sill+.083,.111,half-.063,.097,.056,steel);
+    bar(outer/2,sill+.13,.141,half-.064,.009,.008,light);
+    // Matching horizontal pulls, with two stand-offs per leaf.
+    const h=sill+1.015, from=.085,to=half*.68;
+    for(const u of [from,to])trim.rod(at(side*u,h,.091),at(side*u,h,.188),.017,steel);
+    trim.rod(at(side*from,h,.184),at(side*to,h,.184),.018,light,.018,10);
+    for(const y of [sill+.27,head-.22])bar(outer-side*.072,y,.138,.046,.081,.027,light);
+  }
+}
+
+// The blue privacy film belongs to the office beside the main entrance.
+// Keep the central join clear. Printed cards are decorative, with no prices.
+function office(c,rect,type) {
+  const glass=c.createLinearGradient(0,0,0,512);
+  for(const [p,col] of [[0,'#132833'],[.29,'#527076'],[.65,'#253739'],[1,'#162435']])glass.addColorStop(p,col);
+  rect(0,0,512,512,glass);
+  for(const x of [38,309]){
+    c.shadowBlur=10;c.shadowColor='#fff0ae';rect(x,31,164,5,'#ffedbc');c.shadowBlur=0;
+  }
+  for(let k=0;k<10;k++){
+    const x=k*52;
+    rect(x,104,41,167,'#15222b50');
+    for(let j=0;j<7;j++)rect(x+8,126+j*17,21,5,'#b7cec333');
+  }
+  for(let j=0;j<2;j++)for(let k=0;k<4;k++){
+    const x=12+k*123+(k>=2?8:0),y=68+j*74;
+    rect(x,y,111,66,'#ebdfc6');
+    rect(x+4,y+4,103,14,(j+k)%2?'#41657b':'#ae5444');
+    rect(x+6,y+25,32,28,'#cbb79c');
+    for(let i=0;i<4;i++)rect(x+45,y+25+i*8,55-6*((k*i+j)%4),3,'#776d60');
+  }
+  rect(0,229,512,37,'#9e3538');
+  type('부동산',128,255,22,'#f6f1e5');type('매매 · 임대',384,255,22,'#f6f1e5');
+  const film=c.createLinearGradient(0,315,0,512);
+  film.addColorStop(0,'#487597');film.addColorStop(1,'#264860');rect(0,315,512,197,film);
+  for(let i=0;i<17;i++){
+    const x=i*32,top=457-(i*23%76);
+    rect(x,top,30,511-top,'#afc9d133');
+    for(let y=top+9;y<487;y+=11)for(let j=0;j<3;j++)rect(x+4+j*8,y,4,5,'#bed3d43d');
+  }
+  for(const y of [314,321,486])rect(0,y,512,2,'#c5d8d9bb');
+  c.save();c.transform(1,0,-.34,1,0,0);
+  for(const x of [157,471]){
+    rect(x,0,51,512,'#ecfbff13');rect(x+60,0,7,512,'#eceef81c');
+  }
+  c.restore();
+}
+
+function officeHardware(trim) {
+  const mid=.095;
+  for(const side of [-1,1]){
+    const z=mid+side*.115;
+    for(const y of [.963,1.279])trim.rod([-19.434,y,z],[-19.512,y,z],.014,0x8c9196);
+    trim.rod([-19.51,.951,z],[-19.51,1.289,z],.019,0xcbc8b7,.019,10);
+    trim.box(-19.454,.204,mid+side*.594,.037,.072,1.156,0x838c90);
+    trim.box(-19.45,1.345,mid+side*.023,.046,2.32,.018,0xb0baba);
+  }
+  trim.box(-19.453,2.261,mid,.038,.037,2.367,0x748282);
+}
+
 function display(c,kind,random) {
   const rect=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h);};
   const type=(t,x,y,size,col)=>{c.font='bold '+size+'px "Malgun Gothic",sans-serif';c.fillStyle=col;c.textAlign='center';c.fillText(t,x,y);};
+  if(kind===4)return office(c,rect,type);
   const cool=kind===1||kind===2||kind===5;
   const lamp=cool?'#fff7d8':'#ffd578';
   const shade=c.createLinearGradient(0,0,0,512);
@@ -35,16 +130,45 @@ function display(c,kind,random) {
   for(let x=20;x<512;x+=72)rect(x,90,4,285,'#191e2599');
   rect(0,76,512,8,'#141d24');
   if(kind===3){
-    // Recessed common lobby. Keep both leaves clear of posters.
-    for(let i=0;i<4;i++){
-      const x=i*49;
-      rect(x,38+i*29,512-2*x,420-i*58,'#1e303b');
-      rect(x+6,50+i*29,500-2*x,395-i*58,'#344955');
-      rect(179+i*14,66+i*29,149-i*28,7,'#fff6da');
-      rect(x,458-i*28,512-2*x,2,'#dbd1b955');
+    // A single lobby behind the two leaves. Floor lines converge in the
+    // distance, with ceiling lights, a directory and soft sky reflections.
+    const fill=(color,...points)=>{
+      c.fillStyle=color;c.beginPath();for(const [x,y] of points)c.lineTo(x,y);c.closePath();c.fill();
+    };
+    const light=c.createLinearGradient(0,0,0,512);
+    for(const [t,color] of [[0,'#37535b'],[.22,'#142a32'],[.56,'#536564'],[1,'#233236']])light.addColorStop(t,color);
+    rect(0,0,512,512,light);
+    fill('#152c32',[0,88],[512,88],[360,179],[135,179]);
+    fill('#394745',[0,98],[142,179],[142,347],[0,435]);
+    fill('#756957',[512,85],[361,178],[361,348],[512,430]);
+    rect(142,178,219,176,'#374446');
+    rect(167,212,67,140,'#1a2a31');rect(243,207,99,16,'#8a8872');
+    for(let i=0;i<6;i++)rect(246,234+16*i,86,10,i%2?'#69807f':'#65706a');
+    fill('#948c76',[0,425],[144,343],[361,343],[512,421],[512,512],[0,512]);
+    for(let i=-4;i<5;i++)fill('#4f4d473d',[258+i*39,343],[258+i*126,512],[261+i*126,512]);
+    for(const y of [360,385,423,485])rect(0,y,512,2,'#262d3260');
+    for(let i=0;i<3;i++){
+      c.shadowBlur=24;c.shadowColor='#ffdc84';rect(190+i*15,110+i*25,135-i*36,6-i,'#ffedba');c.shadowBlur=0;
     }
-    rect(194,198,124,154,'#17212b');
-    rect(255,0,5,512,'#0d161b');
+    c.save();c.transform(1,-.16,0,1,0,0);
+    rect(34,215,82,121,'#adb4a8');rect(37,218,76,115,'#263d45');
+    for(let i=0;i<5;i++){
+      rect(44,228+20*i,12,10,'#dbc592');rect(63,231+20*i,38,4,'#dee1cc');
+    }
+    c.restore();
+    c.save();c.transform(1,.12,0,1,0,0);
+    for(let i=0;i<3;i++)for(let j=0;j<5;j++){
+      rect(377+i*41,155+j*23,39,21,'#a6a598');rect(382+i*41,160+j*23,25,3,'#48493f');
+    }
+    c.restore();
+    const glass=c.createLinearGradient(0,0,0,512);
+    for(const [t,color] of [[0,'#10242ad6'],[.25,'#577a8655'],[.59,'#25444d74'],[1,'#091f2bce']])glass.addColorStop(t,color);
+    rect(0,0,512,512,glass);
+    c.save();c.transform(1,0,-.35,1,0,0);
+    for(const [x,w] of [[122,37],[168,7],[432,83],[536,13]])rect(x,0,w,512,'#d6f3f817');
+    c.restore();
+    for(const x of [198,274]){rect(x,242,40,21,'#182d30');type('당기세요',x+20,256,9,'#f3e8bd');}
+    return;
   }else{
     if(kind===0||kind===6) {
       // Toast counter, pendant lamps and illuminated menu.
@@ -66,11 +190,6 @@ function display(c,kind,random) {
       for(const x of [110,402]){
         rect(x,0,4,80,'#0c1112');rect(x-36,64,76,28,'#b66331');
         c.shadowColor='#ffb454';c.shadowBlur=28;rect(x-32,92,68,8,'#ffebad');c.shadowBlur=0;
-      }
-    } else if(kind===4) {
-      for(let i=0;i<4;i++){
-        rect(i*128+7,125,116,260,'#f6e9cc');rect(i*128+7,125,116,46,i%2?'#313e51':'#993434');
-        for(let j=0;j<6;j++)rect(i*128+18,190+j*30,90,10,'#594940');
       }
     } else if(kind===5) {
       for(let x=36;x<512;x+=173){
@@ -120,7 +239,7 @@ function labels(c,i) {
   const [background,ink,title,sub]=[
     ['#ba392b','#fff4db','토스트','TOAST  •  COFFEE'],
     ['#fcf7e2','#186f5e','약','PHARMACY'],
-    ['#1d3e50','#fff7de','신영상가','구일로4길  30'],
+    ['#253638','#e9cd94','신영상가','구일로4길  30'],
     ['#274663','#fff0d6','미용실','HAIR  STUDIO'],
     ['#183d3b','#fce6b4','포장 가능','TAKE OUT'],
     ['#faf4dd','#943329','부동산','매매  ·  전월세']
@@ -133,7 +252,11 @@ function labels(c,i) {
     }
   }
   if(i===1){c.fillStyle=ink;c.fillRect(222,60,68,152);c.fillRect(180,102,152,68);}
-  if(i===2) {c.save();c.scale(1,3.6);text(title,108,101,ink);c.restore();return;}
+  if(i===2) {
+    c.save();c.scale(1,2.45);
+    c.shadowColor='#111b20';c.shadowOffsetY=4;text('신 영 상 가',115,80,ink);
+    c.shadowOffsetY=0;text(sub,170,27,'#d8ddce');c.restore();return;
+  }
   text(title,i<2?368:285,i===1?160:117,ink);text(sub,i<2?440:389,42,ink);
 }
 
@@ -182,9 +305,17 @@ function shops(trim,atlasPanel,data) {
     beam(3.07,.17,len,.073,.21,0xe4dfd2);
     beam(top,.065,len,.16,.17,0x857f77);
     for(const t of [.01,.5,.99])beam(1.175,.098,.065,2.43,.09,0x48505a,t);
+    // A recessed base and a pair of door pulls on the central stile.
+    beam(.265,.106,len-.07,.106,.075,0x576062);
+    beam(2.122,.102,len-.081,.045,.056,0x697477);
+    for(const side of [-1,1]){
+      const u=.5+side*.104/len;
+      beam(1.082,.183,.024,.338,.033,0xc4c5ba,u);
+      for(const y of [.936,1.228])beam(y,.134,.022,.026,.085,0x9ba4a0,u);
+    }
     // The row may face in any direction. The front-facing atlas goes end to start.
     const [a,,b]=pos(.988,.07,0),[c,,d]=pos(.012,.07,0);
-    atlasPanel([a,b,c,d,.28,2.35,[6,7,5,4,1][index%5]]);
+    atlasPanel([a,b,c,d,.28,2.35,[6,7,5,0,1][index%5]]);
     if(index===0 && ['구일로4길 33','구일로4길 29'].includes(address)){
       const [u,,v]=pos(.99,.2,0),[U,,V]=pos(.01,.2,0);
       atlasPanel([u,v,U,V,2.449,2.985,address==='구일로4길 33'?14:15]);
@@ -207,24 +338,34 @@ export function addDisplays(B,scene,trim,data) {
   });
   function panel([x,z,X,Z,y,Y,i]) {
     const u=i%4/4+.002,v=1-Math.floor(i/4)/4-.248,w=.246;
-    glass.quad([x,y,z],[X,y,Z],[X,Y,Z],[x,Y,z],0xffffff,[u,v,u+w,v,u+w,v+w,u,v+w]);
+    // Only the upper glass is visible above the yellow office's film.
+    const bottom=i===4&&y>1 ? v+w*.56 : v;
+    glass.quad([x,y,z],[X,y,Z],[X,Y,Z],[x,Y,z],0xffffff,[u,bottom,u+w,bottom,u+w,v+w,u,v+w]);
   }
   shops(trim,panel,data);
+  officeHardware(trim);
+  for(const frame of entranceFrames())entrance(trim,panel,frame);
   for(const pane of panes) {
+    if(pane[6]===3)continue;
     panel(pane);
     const [x,z,X,Z,y,Y]=pane,dx=X-x,dz=Z-z,length=Math.hypot(dx,dz),angle=Math.atan2(dz,dx);
     const count=Math.ceil(length/1.33);
     for(let i=0;i<=count;i++)trim.box(x+dx*i/count,(y+Y)/2,z+dz*i/count,.035,Y-y,.06,0x34424a,angle);
     for(const h of [y,Y])trim.box((x+X)/2,h,(z+Z)/2,length,.035,.06,0x45545b,angle);
   }
-  for(const [z,w,y,h,i] of [[-6.55,.45,1.73,.55,8],[-3.42,.33,1.02,.78,9],[-2.4,1.86,3.28,.46,10],[2.75,.55,1.41,.58,11],[6,.47,1.85,.54,13]]){
+  for(const [z,w,y,h,i] of [[-6.55,.45,1.73,.55,8],[-3.42,.33,1.02,.78,9],[-2.405,1.86,3.165,.76,10],[2.75,.55,1.41,.58,11],[6,.47,1.85,.54,13]]){
     const x=i===10?-19.2:i===9?-19.54:-19.39;
     panel([x,z-w/2,x,z+w/2,y-h/2,y+h/2,i]);
   }
-  // Solid backing, trim and brass pulls for the narrow entrance.
+  // Pharmacy blade sign, entrance nameplate and adjacent shop pulls.
   trim.box(-19.49,1.02,-3.42,.08,.8,.35,0x287463);
-  trim.box(-19.156,3.28,-2.4,.074,.51,1.93,0x967b44);
-  for(const z of [-2.51,-2.29,-4.45,-4.63,-7.26])trim.box(z<-4?-19.407:-18.92,1.24,z,.045,.44,.04,0xd5c398);
+  trim.box(-19.156,3.165,-2.405,.074,.79,1.9,0x81755e);
+  for(const z of [-4.424,-4.636,-7.26]){
+    for(const h of [.992,1.35])trim.rod([-19.33,h,z],[-19.452,h,z],.015,0x89938a);
+    trim.rod([-19.452,.978,z],[-19.452,1.365,z],.018,0xc3c9b9,.018,10);
+  }
+  trim.box(-19.365,.207,-4.535,.072,.155,1.882,0x838986);
+  trim.box(-19.375,2.261,-4.535,.075,.047,1.883,0x778385);
   for(let i=0;i<2;i++) {
     const x=-20.33-i*.4;
     trim.box(x, .72,-6.15,.055,1.2,.65,0x855134);
