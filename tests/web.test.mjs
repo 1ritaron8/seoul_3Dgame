@@ -8,6 +8,8 @@ import { gunzipSync } from 'node:zlib';
 import B from 'babylonjs';
 import { createWebServer } from '../tools/web-server.mjs';
 import { buildFiles, buildOptions, buildWeb, checkOutput } from '../tools/build-web.mjs';
+import { apartmentWalk } from '../web/neighborhood.js';
+import { districtNetwork } from '../web/district-graph.js';
 import { createWalker } from '../web/walker.js';
 
 test('GLB is self-contained and source geometry/scale survive conversion', async () => {
@@ -95,10 +97,13 @@ function request(port, url, options = {}) {
   });
 }
 
-test('district data requires an explicit flag and a separate output', () => {
+test('start and build open the district by default and still support a separate shop-only build', () => {
   const asset = 'assets/neighborhood.json';
   assert(!buildFiles().has(asset));
-  assert(!buildFiles(buildOptions([])).has(asset));
+  assert(buildFiles(buildOptions([])).has(asset));
+  assert(buildFiles(buildOptions([])).has('district-routes.js'));
+  assert(!buildFiles(buildOptions(['--shop-only'])).has(asset));
+  assert.throws(() => buildOptions(['--shop-only','--local-district']));
   assert(!buildFiles({localDistrict:'false'}).has(asset));
   assert(buildFiles(buildOptions(['--local-district'])).has(asset));
   assert(!buildFiles().has('district-routes.js'));
@@ -146,4 +151,60 @@ test('static server serves portable build with compression and rejects private/t
     assert.equal((await request(port, '/', { method: 'POST' })).status, 405);
     assert.equal((await request(port, '/', { method: 'HEAD' })).body.length, 0);
   } finally { await new Promise(resolve => server.close(resolve)); }
+});
+
+test('the bundled map includes the district and a reversible walk without local survey inputs', async () => {
+  const map = JSON.parse(await readFile(new URL('../web/assets/guro1.json',import.meta.url)));
+  assert.equal(map.edition,'open');
+  assert.equal(map.features.filter(f=>f.kind==='apartment').length,72);
+  assert.equal(map.paths.length,244);
+  assert.equal(map.features.filter(f=>f.kind==='school').length,3);
+  assert.equal(map.features.find(f=>f.id==='114/shared-drive').parking.rows
+    .find(row=>row.type==='accessible').slots.length,2);
+  const path=apartmentWalk(map);
+  const graph=districtNetwork(map,path);
+  assert.deepEqual(graph.plan('home','toast').points,path);
+  assert.deepEqual(graph.plan('toast','home').points,[...path].reverse());
+  assert.equal(graph.plan('home','home'),null);
+  assert.equal(graph.plan('toast','missing'),null);
+  assert.deepEqual(new Set(map.nodes.map(n=>n.id)),new Set([
+    'apartment114','station','elementary','middle','high','north','northend','south','guil4-commercial','anyang-park'
+  ]));
+  const floors=map.chunks.filter(c=>c.support);
+  function onGround(x,y,z){
+    for (const {positions:p} of floors) for(let i=0;i<p.length;i+=9){
+      if(Math.abs(p[i+1]-y)>.01)continue;
+      const ax=p[i+3]-p[i],az=p[i+5]-p[i+2],bx=p[i+6]-p[i],bz=p[i+8]-p[i+2];
+      const X=x-p[i],Z=z-p[i+2],d=ax*bz-az*bx;
+      if(Math.abs(d)<1e-8)continue;
+      const u=(X*bz-Z*bx)/d,v=(Z*ax-X*az)/d;
+      if(u>=-1e-6&&v>=-1e-6&&u+v<=1.000001)return true;
+    }
+    return false;
+  }
+  for(const {id,position:[x,y,z]} of map.nodes){
+    for(const [a,b] of [[0,0],[.28,0],[-.28,0],[0,.28],[0,-.28]])assert(onGround(x+a,y,z+b),id);
+  }
+});
+
+test('the default server actually loads a map and a matching browser route module', async () => {
+  const options=buildOptions([]);
+  const dir=await buildWeb(options);
+  assert.equal(path.basename(dir),'dist');
+  const server=await createWebServer(dir,options);
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  try {
+    const port=server.address().port;
+    const info=JSON.parse((await request(port,'/build.json')).body);
+    assert.equal(info.hasNeighborhood,true);
+    const map=JSON.parse((await request(port,'/assets/neighborhood.json')).body);
+    assert.ok(map.report.counts.apartment>0&&map.nodes.length>=10);
+    assert.equal((await request(port,'/district-routes.js')).status,200);
+    assert.equal((await request(port,'/assets/guil-local.json')).status,404);
+    assert.equal((await request(port,'/work/phase2-boundaries.json')).status,404);
+    if(info.edition!=='authored'){
+      assert.equal(info.edition,map.edition);
+      assert.ok(districtNetwork(map,apartmentWalk(map)).plan('home','toast'));
+    }
+  } finally { await new Promise(resolve=>server.close(resolve)); }
 });

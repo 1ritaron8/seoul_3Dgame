@@ -496,6 +496,18 @@ async function boot() {
   })));
   const surfaces = result.meshes.filter(mesh => mesh.getTotalVertices() > 0);
   const storefronts = shopLayout(mapData ?? {features:[]});
+  if (mapData) {
+    const open = mapData.edition === 'open';
+    const title = open ? '구로1동 · 기본 지도' : '구로1동 · 정밀 지도';
+    document.querySelector('#welcome-title small').textContent = title;
+    document.title = 'GUIL 2026 — '+title;
+    if (open) {
+      document.querySelector('.reference-note').textContent =
+        '기본 지도 · M에서 동네 지점을 선택할 수 있습니다. 도로 폭과 통행 구간은 게임용 추정이며 실제 보행 가능 여부와 다를 수 있습니다.';
+      document.querySelector('.sources p').textContent =
+        '구로1동 기본 지도는 OpenStreetMap 기여자의 2026년 9월 30일 자료와 자체 모델링을 바탕으로 제작했습니다. 지형, 건물 높이, 길의 폭과 주차 배치는 추정입니다. 신영상가 모델은 국토지리정보원 2025년 수치지도의 도로·보도 구간과 외관 관찰을 반영했습니다.';
+    }
+  }
   path114 = apartmentWalk(mapData);
   let network;
   if(mapData&&path114){

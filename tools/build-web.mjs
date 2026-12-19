@@ -1,4 +1,5 @@
 import { copyFile, lstat, mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
@@ -20,16 +21,23 @@ const publicFiles = [
 ];
 
 export function buildOptions(args) {
-  if (!args.length) return { localDistrict: false };
-  if (args.length === 1 && args[0] === '--local-district') return { localDistrict: true };
-  throw new Error('사용 가능한 빌드 옵션은 --local-district입니다.');
+  if (!args.length || (args.length === 1 && args[0] === '--local-district')) return { localDistrict: true };
+  if (args.length === 1 && args[0] === '--shop-only') return { localDistrict: false };
+  throw new Error('사용 가능한 옵션은 --local-district 또는 --shop-only입니다.');
 }
 
 export function buildFiles({ localDistrict = false } = {}) {
   const files = new Map(publicFiles.map(file => [file, path.join(root, 'web', file)]));
   if (localDistrict === true) {
-    files.set('assets/neighborhood.json', path.join(root, 'web/assets/neighborhood.json'));
-    files.set('district-routes.js', path.join(root, 'web/district-routes.js'));
+    // Select the matching data and route module together. The private authoring
+    // files never need to be present on a fresh checkout.
+    const authored = path.join(root, 'web/assets/neighborhood.json');
+    const portable = path.join(root, 'web/assets/guil-local.json');
+    const local = existsSync(authored) && existsSync(path.join(root,'web/district-routes.js')) &&
+      existsSync(path.join(root,'tools/district-edges.mjs'));
+    const source = local ? authored : existsSync(portable) ? portable : path.join(root,'web/assets/guro1.json');
+    files.set('assets/neighborhood.json', source);
+    files.set('district-routes.js', path.join(root, local ? 'web/district-routes.js' : 'web/district-graph.js'));
   }
   for (const [pkg, file, target] of [
     ['babylonjs', 'babylon.js', 'babylon.js'],
@@ -71,12 +79,21 @@ export async function buildWeb(options = {}) {
   const report = JSON.parse(await readFile(path.join(dest, 'assets/build-report.json'), 'utf8'));
   const build={app:'guil-2026-web',modelSha256:report.glb_sha256,hasNeighborhood};
   if(hasNeighborhood){
-    const {localBorders}=await import('./district-edges.mjs');
-    const map=JSON.parse(await readFile(files.get('assets/neighborhood.json'),'utf8'));
-    build.borderRuns=await localBorders(root,map);
+    const map=JSON.parse(await readFile(path.join(dest,'assets/neighborhood.json'),'utf8'));
+    if (path.basename(files.get('district-routes.js')) === 'district-graph.js') {
+      if (!map.walkNetwork?.edges?.length || !['open','portable'].includes(map.edition)) {
+        throw new Error('구로1동 지도와 경로가 일치하지 않습니다.');
+      }
+      build.edition=map.edition;
+    } else {
+      const {localBorders}=await import('./district-edges.mjs');
+      build.edition='authored';
+      build.borderRuns=await localBorders(root,map);
+    }
   }
   await writeFile(path.join(dest,'build.json'),JSON.stringify(build));
-  console.log(`${hasNeighborhood ? 'Local district only' : 'Public web build'}: ${dest}`);
+  const label = {open:'구로1동 · 기본 지도', portable:'구로1동 · 정밀 지도', authored:'구로1동 · 개발 지도'};
+  console.log(`${label[build.edition] ?? '신영상가 단독'} · ${dest}`);
   return dest;
 }
 
