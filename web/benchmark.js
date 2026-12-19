@@ -1,3 +1,17 @@
+const percentile = (values,p) => values[Math.ceil(values.length*p)-1];
+const sorted = values => [...values].sort((a,b)=>a-b);
+const fps = intervals => 1000*intervals.length/intervals.reduce((sum,v)=>sum+v,0);
+
+// Use complete start-to-start intervals, including stalls. Low FPS is
+// the reciprocal of the mean duration of the slowest ceil(N/100) frames.
+export function frameStats(intervals) {
+  if (!intervals.length || intervals.some(ms=>!Number.isFinite(ms)||ms<=0)) throw new RangeError('Invalid frame interval');
+  const frames=sorted(intervals);
+  return {samples:frames.length,averageFps:fps(frames),low1Fps:fps(frames.slice(-Math.ceil(frames.length/100))),
+    stalls100Ms:frames.filter(ms=>ms>=100).length,maxFrameMs:frames.at(-1),
+    medianFrameMs:percentile(frames,.5),p95FrameMs:percentile(frames,.95),p99FrameMs:percentile(frames,.99)};
+}
+
 // Visible, opt-in local measurement. Never sends device information to a server.
 export function attachBenchmark(B, scene, engine) {
   const button = document.querySelector('#measure');
@@ -18,24 +32,31 @@ export function attachBenchmark(B, scene, engine) {
   button.addEventListener('click', () => {
     instrumentation.captureFrameTime = true;
     measurement = { start: performance.now(), frames: [], cpu: [], draws: [] };
-    button.disabled = true; output.textContent = '준비 2초 + 측정 5초… 화면을 유지해 주세요.';
+    button.disabled = true; output.textContent = '준비 3초 + 측정 30초… 화면을 유지해 주세요.';
   });
-  const percentile = (values, p) => [...values].sort((a, b) => a - b)[Math.min(values.length - 1, Math.floor(values.length * p))];
-  scene.onAfterRenderObservable.add(() => {
+  scene.onBeforeRenderObservable.add(() => {
     if (!measurement) return;
     if (document.hidden) { cancel(); return; }
-    const elapsed = performance.now() - measurement.start;
-    if (elapsed > 2000) {
-      measurement.frames.push(engine.getDeltaTime());
-      measurement.cpu.push(instrumentation.frameTimeCounter.current);
-      measurement.draws.push(instrumentation.drawCallsCounter.current);
+    const now=performance.now();
+    if (now-measurement.start<3000) return;
+    if (measurement.last===undefined) {
+      measurement.first=measurement.last=now;
+      return;
     }
-    if (elapsed < 7000) return;
+    if(now<=measurement.last)return;
+    measurement.frames.push(now-measurement.last);
+    measurement.last=now;
+    const durationMs=now-measurement.first;
+    if(durationMs<30000)return;
     const result = { viewport: [innerWidth, innerHeight], render: [engine.getRenderWidth(), engine.getRenderHeight()],
-      quality: document.querySelector('#quality').value, samples: measurement.frames.length,
-      medianFrameMs: percentile(measurement.frames, .5), p95FrameMs: percentile(measurement.frames, .95),
-      medianRenderCpuMs: percentile(measurement.cpu, .5), medianDrawCalls: percentile(measurement.draws, .5) };
-    output.textContent = JSON.stringify(result);
+      quality: document.querySelector('#quality').value, durationMs, ...frameStats(measurement.frames),
+      medianRenderCpuMs: percentile(sorted(measurement.cpu), .5), medianDrawCalls: percentile(sorted(measurement.draws), .5) };
+    output.textContent = JSON.stringify(result,(_,v)=>typeof v==='number'?+v.toFixed(2):v);
     measurement = null; instrumentation.captureFrameTime = false; button.disabled = false;
+  });
+  scene.onAfterRenderObservable.add(() => {
+    if(measurement?.last===undefined)return;
+    measurement.cpu.push(instrumentation.frameTimeCounter.current);
+    measurement.draws.push(instrumentation.drawCallsCounter.current);
   });
 }

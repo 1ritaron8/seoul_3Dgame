@@ -5,14 +5,87 @@ import B from 'babylonjs';
 import { bays, court, inRearParking, parked, rails } from '../web/rear-parking.js';
 import { mapPoint } from '../web/hud.js';
 import { createWalker } from '../web/walker.js';
+import { vehicles } from '../web/vehicles.js';
 import { cars, aprons } from '../web/street-details.js';
-import { trees } from '../web/street-green.js';
+import { trees,plantInstances,shrubData } from '../web/street-green.js';
 import { nearbyFronts, panes, entranceFrames } from '../web/shop-displays.js';
 import { districtUV } from '../web/street-surfaces.js';
 import { batch } from '../web/street-kit.js';
 import { SHOP } from '../web/experience.js';
+import { signPanels,signPage } from '../web/shop-signs.js';
 
 const asset = async name => JSON.parse(await readFile(new URL('../web/assets/'+name,import.meta.url)));
+test('plant culling keeps edge instances, restores matrices and uploads only changed selections',()=>{
+  const engine=new B.NullEngine();
+  try{
+    const scene=new B.Scene(engine);
+    const mesh=B.MeshBuilder.CreateBox('plants',{size:1},scene);
+    const matrices=[-4,-.1,4].flatMap(x=>Array.from(B.Matrix.Translation(x,0,0).m));
+    let writes=0,buffer;
+    mesh.thinInstanceSetBuffer=(_,data)=>{buffer=data;};
+    Object.defineProperty(mesh,'thinInstanceCount',{value:3,writable:true});
+    mesh.thinInstanceBufferUpdated=()=>writes++;
+    const select=plantInstances(B,mesh,matrices);
+    const right=[new B.Plane(1,0,0,0)];
+    assert(select(right));
+    assert.equal(mesh.thinInstanceCount,2);
+    assert(Math.abs(buffer[12]+.1)<1e-6);
+    assert.equal(buffer[28],4);
+    assert(select(right));
+    assert.equal(writes,1);
+    assert(!select([new B.Plane(1,0,0,-10)]));
+    assert(select([new B.Plane(-1,0,0,0)]));
+    assert.equal(mesh.thinInstanceCount,2);
+    assert.equal(buffer[12],-4);
+    assert(select(null));
+    assert.equal(mesh.thinInstanceCount,3);
+    assert.deepEqual(buffer,new Float32Array(matrices));
+  }finally{engine.dispose();}
+});
+test('each sign face samples a single panel and the shop names match the west and south facades',async()=>{
+  const glb=await readFile(new URL('../web/assets/shinyeong.glb',import.meta.url));
+  const offset=20+glb.readUInt32LE(12);
+  const model=JSON.parse(glb.toString('utf8',20,offset));
+  const used=new Set();
+  for(const mesh of model.meshes)for(const primitive of mesh.primitives){
+    const mat=model.materials[primitive.material];
+    if(mat.name!=='Miniature_sign_atlas')continue;
+    const page=model.textures[mat.pbrMetallicRoughness.baseColorTexture.index].source;
+    const acc=model.accessors[primitive.attributes.TEXCOORD_0];
+    const view=model.bufferViews[acc.bufferView];
+    const start=offset+8+(view.byteOffset??0)+(acc.byteOffset??0);
+    for(let i=0;i<acc.count;i++){
+      const x=glb.readFloatLE(start+i*8)*2048;
+      const y=glb.readFloatLE(start+i*8+4)*(page===10?1024:2048);
+      const matches=signPanels.filter(([p,u,v,w,h])=>p===page && x>=u && x<=u+w && y>=v && y<=v+h);
+      assert.equal(matches.length,1,`image ${page}, pixel ${x},${y}`);
+      used.add(matches[0]);
+    }
+  }
+  assert.equal(used.size,signPanels.length);
+  const names=signPanels.map(p=>p[5]);
+  for(const name of ['Isaac','해솔온누리약국','종합부동산','블루클럽','신라공인중개사','아이스크림 할인점','낙원떡볶이','JuJubar','문구야놀자','오늘도헤어']){
+    assert(names.includes(name),name);
+  }
+  assert.equal(SHOP.name,'이삭토스트');
+});
+
+test('all 98 shop panels fit without overlaps after packing, including their gutters',()=>{
+  assert.equal(signPanels.length,98);
+  const bounds=[];
+  for(const [image,x,y,w,h] of signPanels){
+    const {name,width,height,u,v,scale}=signPage(image);
+    const ratio=scale*width/2048;
+    if(image===8)assert.equal(ratio,1);
+    const left=u*width+(x-7)*ratio,right=left+(w+14)*ratio;
+    const bottom=v*height+(y-7)*ratio,top=bottom+(h+14)*ratio;
+    assert(left>=0&&bottom>=0&&right<=width&&top<=height);
+    for(const b of bounds)if(b.name===name)
+      assert(left>=b.right||right<=b.left||bottom>=b.top||top<=b.bottom);
+    bounds.push({name,left,right,top,bottom});
+  }
+});
+
 test('district storefronts keep their street edges', async t => {
   let data;
   try { data=await asset('neighborhood.json'); } catch(error) {
@@ -78,10 +151,11 @@ test('front approach is flush with the sidewalk and leaves the service lanes low
 test('parked cars and trees leave the authored walk and shop approach clear', async () => {
   const route=await asset('walk.json');
   const check=(x,z)=>{
-    for(const [X,Z,a] of cars){
+    for(const [X,Z,a,,model] of cars){
+      const {length,width}=vehicles[model];
       const u=Math.abs((x-X)*Math.cos(a)+(z-Z)*Math.sin(a));
       const v=Math.abs((z-Z)*Math.cos(a)-(x-X)*Math.sin(a));
-      assert(Math.hypot(Math.max(u-2.18,0),Math.max(v-.91,0))>route.capsule_radius_m);
+      assert(Math.hypot(Math.max(u-length/2,0),Math.max(v-width/2,0))>route.capsule_radius_m);
     }
     for(const [X,Z] of trees)assert(Math.hypot(x-X,z-Z)>route.capsule_radius_m+.25);
     for(const [a,b,c,d] of rails){
@@ -150,8 +224,15 @@ test('street vegetation is a compact local GLB with paired tree meshes and beddi
   const gltf=JSON.parse(bytes.toString('utf8',20,20+bytes.readUInt32LE(12)));
   assert(gltf.images.length && [...gltf.images,...gltf.buffers].every(r=>!r.uri));
   const names=new Set(gltf.meshes.map(m=>m.name));
-  for(const type of ['round','slender','oval']){
+  assert.match(gltf.asset.generator,/GUIL procedural street trees/);
+  for(const type of ['round','slender','oval','vase']){
     for(const part of ['trunk','crown'])assert(names.has('trees-'+type+'-'+part));
+    const primitive=part=>gltf.meshes.find(m=>m.name==='trees-'+type+'-'+part).primitives[0];
+    const trunk=primitive('trunk'),crown=primitive('crown');
+    assert.equal(gltf.accessors[trunk.attributes.TEXCOORD_0].count,gltf.accessors[trunk.attributes.POSITION].count);
+    assert.equal(gltf.materials[trunk.material].pbrMetallicRoughness.baseColorTexture.index,0);
+    assert.equal(gltf.accessors[crown.indices].count%48,0);
+    assert.equal(gltf.accessors[crown.attributes.POSITION].max[1],1);
   }
   for(const bed of ['grass','flowers','shrub'])assert(names.has('garden-'+bed));
   for(const m of gltf.meshes){
@@ -159,4 +240,43 @@ test('street vegetation is a compact local GLB with paired tree meshes and beddi
     assert(v.count>0 && v.min[1]<=.4 && v.max[1]<=1.001);
     assert.equal(gltf.accessors[p.indices].count%3,0);
   }
+});
+
+test('leaf detail uses the nearest visible tree and a stable transition band',()=>{
+  const engine=new B.NullEngine();
+  try{
+    const scene=new B.Scene(engine),mesh=B.MeshBuilder.CreateBox('crown',{},scene);
+    const eye=new B.FreeCamera('view',B.Vector3.Zero(),scene);
+    mesh.thinInstanceSetBuffer=()=>{};
+    Object.defineProperty(mesh,'thinInstanceCount',{value:2,writable:true});
+    mesh.thinInstanceBufferUpdated=()=>{};
+    mesh.getTotalIndices=()=>480;
+    const select=plantInstances(B,mesh,[0,120].flatMap(x=>Array.from(B.Matrix.Translation(x,0,0).m)),205,true);
+    const check=(x,count,planes=null)=>{
+      eye.position.x=x;
+      assert(select(planes));
+      assert.equal(mesh.subMeshes[0].indexCount,count);
+    };
+    check(0,480);check(-38,360);check(-36,360);check(-31,480);
+    check(0,240,[new B.Plane(1,0,0,-100)]);
+    check(120,480);
+    eye.position.x=104;
+    assert(select(null,true));assert.equal(mesh.subMeshes[0].indexCount,360);
+    assert(select(null,false));assert.equal(mesh.subMeshes[0].indexCount,480);
+    eye.position.x=76;
+    assert(select(null,true));assert.equal(mesh.subMeshes[0].indexCount,240);
+    check(120,480);
+    assert(!select([new B.Plane(1,0,0,-200)]));
+    assert.deepEqual(shrubData(true),shrubData(true));
+    assert.notDeepEqual(shrubData(true).positions,shrubData().positions);
+  }finally{engine.dispose();}
+});
+
+test('two triangles of an angled window sample the same curtain cell',()=>{
+  const a=[-7,9,12],b=[-7,10,12],c=[-5,10,11],d=[-5,9,11];
+  const one=districtUV('windows',[...a,...b,...c],true);
+  const two=districtUV('windows',[...a,...c,...d],true);
+  assert.deepEqual(one.slice(0,2),two.slice(0,2));
+  assert.deepEqual(one.slice(4),two.slice(2,4));
+  assert(one.every(n=>n>0&&n<1));
 });

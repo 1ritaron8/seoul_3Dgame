@@ -4,7 +4,7 @@
   "position_semantics": "Foot height at each checkpoint. Curb transitions are abrupt, intermediate ground heights come from the actual mesh.",
   "eye_height_m": 1.65,
   "eye_height_status": "gameplay assumption, not a measured human or survey value",
-  "capsule_radius_m": 0.42,
+  "capsule_radius_m": 0.28,
   "capsule_half_height_m": 0.96,
   "door_targets_m": {
     "front": [

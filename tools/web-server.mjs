@@ -3,15 +3,16 @@ import { readFile, realpath, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
-import { buildWeb } from './build-web.mjs';
+import { buildFiles, buildOptions, buildWeb } from './build-web.mjs';
 
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
   '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.json': 'application/json; charset=utf-8', '.glb': 'model/gltf-binary',
   '.png': 'image/png', '.svg': 'image/svg+xml', '.md': 'text/plain; charset=utf-8' };
 
-export async function createWebServer(directory) {
+export async function createWebServer(directory, options = {}) {
   const base = await realpath(directory);
+  const files = buildFiles(options);
   const cache = new Map();
   return http.createServer(async (req, res) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -25,6 +26,9 @@ export async function createWebServer(directory) {
         res.writeHead(308, { Location: '/' }); res.end(); return;
       }
       const wanted = raw === '/' ? 'index.html' : raw.slice(1);
+      if (wanted !== 'build.json' && !files.has(wanted)) {
+        res.writeHead(404); res.end('Not found'); return;
+      }
       const actual = await realpath(path.join(base, wanted));
       const relative = path.relative(base, actual);
       if (relative.startsWith('..') || path.isAbsolute(relative)) { res.writeHead(403); res.end(); return; }
@@ -47,9 +51,10 @@ export async function createWebServer(directory) {
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const directory = await buildWeb();
-  const server = await createWebServer(directory);
-  const host = process.env.HOST || '127.0.0.1';
+  const options = buildOptions(process.argv.slice(2));
+  const directory = await buildWeb(options);
+  const server = await createWebServer(directory, options);
+  const host = options.localDistrict ? '127.0.0.1' : (process.env.HOST || '127.0.0.1');
   const port = Number(process.env.PORT || 4173);
   server.on('error', error => { console.error(`Server failed: ${error.message}`); process.exitCode = 1; });
   server.listen(port, host, () => console.log(`구일 2026 웹: http://${host}:${port}/ (Ctrl+C로 종료)`));

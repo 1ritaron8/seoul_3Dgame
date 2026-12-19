@@ -2,39 +2,264 @@
 <html lang="ko">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#10171d"><meta name="description" content="구일 2026, 신영상가 주변을 걷고 상점을 이용하는 동네 생활 체험"><title>GUIL 2026 — 신영상가</title><link rel="stylesheet" href="./style.css"></head>
 <body data-state="title">
+  <!-- Inline artwork paints before the 3D engine or map has arrived. -->
+  <section id="arrival" aria-label="구일 산책 준비">
+    <svg class="riverside" aria-hidden="true" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <linearGradient id="dawn" x2="0" y2="1">
+          <stop stop-color="#79b6ca"/><stop offset=".3" stop-color="#f9d5aa"/>
+          <stop offset=".55" stop-color="#ffac75"/><stop offset="1" stop-color="#754d68"/>
+        </linearGradient>
+        <radialGradient id="halo">
+          <stop stop-color="#fffada"/><stop offset=".32" stop-color="#ffe6ab" stop-opacity=".82"/>
+          <stop offset="1" stop-color="#ffd29f" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="stream" x2="0" y2="1">
+          <stop stop-color="#fbb787"/><stop offset=".35" stop-color="#89849a"/>
+          <stop offset="1" stop-color="#23546c"/>
+        </linearGradient>
+        <linearGradient id="bank" x2="0" y2="1">
+          <stop stop-color="#346364"/><stop offset="1" stop-color="#163343"/>
+        </linearGradient>
+        <linearGradient id="wall" x2=".3" y2="1">
+          <stop stop-color="#fff1cd"/><stop offset="1" stop-color="#e99872"/>
+        </linearGradient>
+        <pattern id="balconies" width="23" height="17" patternUnits="userSpaceOnUse">
+          <path fill="#805e64" d="M1 2h19v11H1z"/>
+          <path fill="#ffdaa3" d="M3 4h6v7H3zm8 0h1v7h-1zm3 0h5v7h-5z"/>
+          <path stroke="#fff2d3" d="M0 12h21"/>
+        </pattern>
+        <pattern id="stairs" width="16" height="17" patternUnits="userSpaceOnUse">
+          <path d="M6 2h6v8H6z" fill="#38485c"/>
+        </pattern>
+        <g id="tower">
+          <path fill="#937077" d="M0 4h13V-7h19V0h27v-7h22v10h23v251H0z"/>
+          <path fill="url(#wall)" d="M0 5h76v249H0z"/>
+          <path fill="url(#balconies)" d="M5 13h66v229H5z"/>
+          <path fill="#5d596a" d="M76 5h33v249H76z"/>
+          <path fill="url(#stairs)" d="M80 9h27v237H80z"/>
+          <path fill="#ffd394" d="M9 71h13v8H9zm45 34h12v8H54zm-25 68h14v8H29zm59-67h5v7h-5z"/>
+          <path fill="#47465a" d="M-2 3h112v3H-2z"/>
+          <path stroke="#545766" stroke-width="2" d="M21 -5v-15m-6 4h12M96 3v-12"/>
+        </g>
+        <path id="blocks" d="M0 0v-71h27v-37h12v-6h20v6h3v30h13v-48h22v57h15v-13h19v33h17v-63h14v-5h9v5h22v13h9v-11h21v34h19v-38h21V0z"/>
+        <path id="leaves" d="M0 4v-16q1-16 14-13 6-19 20-9 6-12 18-8 14-20 29-4 15-5 21 6 12-6 20 7 15-1 17 11 18-6 24 6 12-3 17 12v14z"/>
+        <g id="grove">
+          <use href="#leaves"/><use href="#leaves" transform="translate(139 2) scale(1.1 .7)"/>
+          <use href="#leaves" transform="translate(300 0) scale(1.2 1.1)"/>
+        </g>
+        <g id="kite">
+          <path stroke="#385269" stroke-width="2.8" fill="none" stroke-linecap="round" d="M-16 -7Q-5 -5 0 3Q5 -6 15 -5"/>
+        </g>
+        <g id="pier">
+          <path fill="#384459" d="M0 0h94v17L69 39l-4 109h-38L24 39 0 17z"/>
+          <path fill="#99696a" d="M70 13h24v4L69 39l-4 109H50l4-109z"/>
+          <path fill="#222e44" d="M0 0h94v11H0zM16 136h61v15H16z"/>
+        </g>
+        <pattern id="rail-bars" width="32" height="24" patternUnits="userSpaceOnUse">
+          <path d="M1 0v24M0 1l31 22M31 1 0 23" fill="none" stroke="#1c3349" stroke-width="3"/>
+        </pattern>
+        <g id="mast" stroke="#324058" stroke-width="3" fill="none">
+          <path d="M0 0v-102h6V0m-6-97h-32m31 23-23-22M-18-98v15m-7-7v8m27-24v-7"/>
+          <path stroke-width="1.8" d="M-214-97q101 27 214 0m-217 15H0m-140-3v4m58-4v4"/>
+        </g>
+        <g id="doors">
+          <path fill="#acc5c9" d="M1 0h23v34H1z"/>
+          <path fill="#223e54" d="M3 4h8v14H3zm11 0h8v14h-8zM12 0h1v34h-1z"/>
+          <path fill="#f8c686" d="M31 5h27v12H31z"/>
+          <path stroke="#52586a" stroke-width="1.8" d="M44 4v14"/>
+          <path fill="#fff5ca" d="M31 5h13l-8 12h-5z"/>
+        </g>
+        <g id="railcar">
+          <rect y="-4" width="210" height="44" rx="4" fill="#25384e"/>
+          <rect y="-3" width="206" height="39" rx="4" fill="#ffe6c5"/>
+          <path fill="#346887" d="M0 1h206v30H0z"/>
+          <path fill="#203e55" d="M0 3h206v17H0z"/>
+          <path fill="#fd8654" d="M0 30h206v4H0z"/>
+          <path fill="#596578" d="M16 -4l4-6h38l5 6zm123 0 3-6h41l3 6z"/>
+          <use href="#doors" x="8"/><use href="#doors" x="75"/><use href="#doors" x="142"/>
+          <path stroke="#2c3f55" stroke-width="3" fill="none" d="M83-4l18-10-13-11h20"/>
+        </g>
+      </defs>
+      <path fill="url(#dawn)" d="M0 0H1600V900H0z"/>
+      <circle cx="916" cy="385" r="455" fill="url(#halo)"/>
+      <circle cx="916" cy="385" r="92" fill="#fffadc"/>
+      <g fill="#fff4d9" opacity=".58">
+        <path d="M443 241q88-3 126-17 31 4 76-2 40-21 73-7 19-7 44 6 52 0 64 10zM0 289l174 2 108 10-282 6zM149 321l239-9 178 7z"/>
+        <path d="M948 184q92-11 131-26 34 7 64-1 41-25 73-7 36-5 55 10l193 12zm-86 79 108-12 112 9zm-278 69 228-6 177 10z"/>
+      </g>
+      <g opacity=".9"><use href="#kite" transform="translate(703 209) rotate(10)"/><use href="#kite" transform="translate(749 184) scale(.7)"/><use href="#kite" transform="translate(782 215) scale(.54)"/></g>
+      <path fill="#be8880" d="M0 418l155-56 79 46 67-11 74 22 142-65 55 9 33-7 56 27 36 7 31 20 119 18 105-23 65-31 71-12 144-61 94 45 88-4 186-70v392H0z"/>
+      <path fill="#926f78" d="M0 373l181-36 194 77 71-16 124 42 96-27 88 38 112 10 49-17 42 3 91-30 147-13 140-55 165-19v270H0z"/>
+      <g fill="#735e70" opacity=".8">
+        <use href="#blocks" transform="translate(2 522)"/><use href="#blocks" transform="translate(248 515) scale(1.25 .89)"/>
+        <use href="#blocks" transform="translate(564 525) scale(.9 .7)"/><use href="#blocks" transform="translate(778 530) scale(.75 .6)"/>
+        <use href="#blocks" transform="translate(953 515) scale(1.3 .82)"/><use href="#blocks" transform="translate(1250 515) scale(1.5 1.5)"/>
+      </g>
+      <g opacity=".85">
+        <use href="#tower" transform="translate(25 313) scale(.84)"/><use href="#tower" transform="translate(132 337) scale(.8)"/>
+        <use href="#tower" transform="translate(226 376) scale(.62)"/><use href="#tower" transform="translate(525 401) scale(.54)"/>
+        <use href="#tower" transform="translate(1097 363) scale(.79)"/><use href="#tower" transform="translate(1194 329) scale(.86)"/>
+      </g>
+      <use href="#tower" transform="translate(1304 235) scale(1.2)"/><use href="#tower" transform="translate(1448 188) scale(1.41)"/>
+      <use href="#tower" transform="translate(1220 375) scale(.76)"/>
+      <path fill="url(#stream)" d="M0 512H1600V900H0z"/>
+      <g fill="#435568"><use href="#grove" x="0" y="522"/><use href="#grove" x="475" y="522"/><use href="#grove" x="951" y="522"/><use href="#grove" x="1425" y="522"/></g>
+      <path fill="#ffd591" opacity=".84" d="M806 527h170l-37 8 73 12-45 6 75 10-113 6 150 18-55 14 102 7-215 14 103 14-78 9 144 10-110 4 62 19-130 18 113 12-132 7 64 19-151 5 71-12-119-17 89-8-54-10 14-9-58-21 89-8-116-12 84-16-60-19 69-5-50-24 82-21-65-12 58-9z"/>
+      <path fill="#564f65" opacity=".6" d="M0 563l540 7-85 7H0zm1134-20h466v27l-581-14zM104 643l608-10-68 10-294 8zm824 26 510-25v4zM602 706l283-12-132 13z"/>
+      <path fill="#fff3be" d="M530 570l381-10-157 9zm201 35 412-7-182 9zm-128 13 209 5-221 1zm244 39 325-8-227 10zm-86 26 191 4-226 4zm266 23 241-6-45 8z"/>
+      <!-- The elevated line and the near bank. -->
+      <g transform="translate(0 573) skewY(-3)">
+        <use href="#pier" x="162"/><use href="#pier" x="463"/><use href="#pier" x="764"/>
+        <use href="#pier" x="1065"/><use href="#pier" x="1366"/>
+        <path fill="#3b5163" d="M0-5H1600V42H0z"/>
+        <path fill="url(#rail-bars)" d="M0 0H1600V24H0z"/>
+        <path fill="#172e45" d="M0-9H1600V0H0zM0 23H1600V33H0z"/>
+        <path fill="#df9268" d="M0-7H1600V-3H0zM0 31H1600V34H0z"/>
+        <g transform="translate(0 -53)">
+          <g class="morning-line">
+            <use href="#railcar" x="-1470"/><use href="#railcar" x="-1260"/>
+            <use href="#railcar" x="-1050"/><use href="#railcar" x="-840"/>
+            <use href="#railcar" x="-630"/><use href="#railcar" x="-420"/>
+            <use href="#railcar" x="-210"/><use href="#railcar"/>
+            <path fill="#213b52" d="M173-4h43l8 7 4 29-5 8h-50z"/>
+            <path fill="#fac497" d="M178 3h12v14h-12zm17 0h16l3 14h-19z"/>
+            <path fill="#e95e41" d="M173 20h50l5 12-8 4h-47z"/>
+            <path fill="#fff9dd" d="M215 22h10v6h-10zM173 30h46v4h-46z"/>
+          </g>
+        </g>
+        <g transform="translate(0 -9)">
+          <use href="#mast" x="86"/><use href="#mast" x="300"/><use href="#mast" x="514"/>
+          <use href="#mast" x="728"/><use href="#mast" x="942"/><use href="#mast" x="1156"/>
+          <use href="#mast" x="1370"/><use href="#mast" x="1584"/><use href="#mast" x="1798"/>
+        </g>
+      </g>
+      <g fill="#213c51" opacity=".54">
+        <path d="M445 692h105l-29 8 54 9-40 4 26 17-69 8-54-10 34-12-39-9zM777 680h76l-34 4 40 6-37 9 42 3-87 9 23-12-38-6zM1060 662h102l-39 8 45 5-112 4 29-9z"/>
+      </g>
+      <g fill="url(#bank)">
+        <use href="#grove" transform="translate(1235 589) scale(1.1 1.4)"/>
+        <use href="#grove" transform="translate(-105 624) scale(1.2 1.65)"/>
+      </g>
+      <path fill="#46646b" d="M1600 580l-348 4-183 18 163-7 102 22 266 21zM0 566l365 41 85 20-118 3L0 707z"/>
+      <path fill="#273f4c" d="M0 624l362-9-110 37L0 759zM1600 545l-285 57 182 12-96 42 199 11z"/>
+      <g fill="#142e3c">
+        <use href="#grove" transform="translate(-130 707) scale(1.08 2.6)"/><use href="#grove" transform="translate(1190 758) scale(1.1 2.7)"/>
+        <use href="#grove" transform="translate(234 782) scale(.8 1.35)"/>
+      </g>
+      <path fill="#142e3c" d="M0 658Q430 743 667 773T1600 664V900H0z"/>
+    </svg>
+    <div class="arrival-title">
+      <div class="district-stamp"><svg width="19" height="22" viewBox="0 0 20 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M10 23Q1 14 1 10A9 9 0 0 1 19 10Q19 14 10 23M10 6a4 4 0 1 0 0 8a4 4 0 1 0 0-8"/></svg>서울 구로구 <i></i> 구로1동</div>
+      <div class="arrival-name" lang="en">GUIL <span>2026</span></div>
+    </div>
+    <div class="arrival-status">
+      <div class="arrival-line">
+        <span id="loading" role="status">산책을 준비하는 중…</span>
+        <span class="arrival-count" aria-hidden="true"><b id="arrival-step">00</b> / 08</span>
+      </div>
+      <progress id="arrival-progress" aria-label="산책 준비 단계" max="8" value="0"></progress>
+      <a id="arrival-retry" href="" hidden>다시 시도하기 ↻</a>
+    </div>
+    <noscript>산책을 시작하려면 브라우저에서 JavaScript를 켜 주세요.</noscript>
+  </section>
   <canvas id="world" tabindex="0" aria-label="신영상가 주변 1인칭 거리"></canvas>
   <section id="welcome" aria-labelledby="welcome-title">
     <h1 id="welcome-title">GUIL <span>2026</span><small>신영상가</small></h1>
     <button id="start" disabled>산책 시작 <span aria-hidden="true">→</span></button>
-    <p id="loading" role="status">거리를 불러오는 중…</p>
   </section>
   <div id="hud">
-    <div class="objective glass"><span>목표</span><p id="objective">토스트 가게 들르기</p></div>
+    <div class="objective glass"><span>목표</span><p id="objective">이삭토스트 들르기</p></div>
+    <div id="flight-hud" class="objective glass">
+      <strong>개발자 비행</strong><span>F3 좌표</span>
+      <p>Space 상승 · Q 하강 · Shift 가속 · F2 복귀</p>
+    </div>
+    <section id="coordinates" class="glass" aria-label="현재 좌표" hidden>
+      <div><b>F3</b> <span id="coordinate-reference"></span></div>
+      <strong id="coordinate-values"></strong>
+      <small>+X 동쪽 · +Y 위 · +Z 남쪽</small>
+    </section>
     <section class="status-cluster" aria-label="생활 상태">
       <div id="day-status" aria-live="polite"><span id="game-clock">09:00</span><strong id="game-money">₩10,000</strong><small id="inventory-count"></small></div>
       <div class="shortcuts"><button id="view-mode" aria-pressed="false" title="C로 커서/화면 모드 전환"><kbd>C</kbd> 커서 모드</button><button id="map-button"><kbd>M</kbd> 지도/지점</button><button id="help"><kbd>ESC</kbd> 메뉴</button></div>
     </section>
     <section class="radar glass" aria-label="주변 지도"><canvas id="minimap" width="320" height="320" aria-label="도로·보도와 건물 윤곽, 위치 화살표, 상점 핀과 뒷문 주차장(P)"></canvas><p id="area-name">구로1동 · 신영상가 앞</p></section>
     <div id="reticle" aria-hidden="true"></div>
-    <button id="interact" class="interact glass" hidden><kbd>E</kbd> 토스트 가게 들어가기</button>
+    <button id="interact" class="interact glass" hidden><kbd>E</kbd> 이삭토스트 들어가기</button>
     <div id="visit-toast" role="status" hidden></div>
-    <div class="touch-controls" aria-label="터치 이동"><button data-move="forward" aria-label="앞으로">↑</button><button data-move="sprint" aria-label="달리기">달리기</button><div><button data-move="left" aria-label="왼쪽">←</button><button data-move="back" aria-label="뒤로">↓</button><button data-move="right" aria-label="오른쪽">→</button></div></div>
+    <div class="touch-controls" aria-label="터치 이동">
+      <div class="flight-buttons"><button data-move="Space">상승</button><button data-move="KeyQ">하강</button></div>
+      <button data-move="forward" aria-label="앞으로">↑</button><button data-move="sprint" aria-label="달리기">달리기</button><div><button data-move="left" aria-label="왼쪽">←</button><button data-move="back" aria-label="뒤로">↓</button><button data-move="right" aria-label="오른쪽">→</button></div>
+    </div>
   </div>
-  <dialog id="pause-menu" aria-labelledby="menu-title">
-    <div class="menu-heading"><div><p class="eyebrow">GUIL 2026</p><h2 id="menu-title">잠시, 쉬어가기</h2></div><button id="resume" aria-label="산책 계속하기">계속하기 <kbd>ESC</kbd></button></div>
-    <div class="menu-grid"><section><h3>지도 · 산책 지점</h3><canvas id="large-map" width="700" height="700" aria-label="산책 구간 전체 지도"></canvas><p class="map-legend">▲ 현재 위치 · ● 토스트 가게 · P 뒷문 주차장 · N 북쪽</p></section>
-    <section class="menu-options"><nav aria-label="산책 시작 위치"><button data-stop="opposite_sidewalk" disabled>01 맞은편 보도</button><button data-stop="front_door_view" disabled>02 정문 앞</button><button data-stop="rear_door_view" disabled>03 뒷문 앞</button><button id="shop-stop" disabled>04 토스트 가게 앞</button></nav><button id="tour" disabled>동선 따라 걷기</button><p id="route-status" role="status">약 100m · 외부 산책</p>
-    <nav id="neighborhood-stops" aria-label="동네 지도 이동"></nav><p class="reference-note">동네 기본 맵 · 높이·창문은 임시 표현 · 이동 지점은 확인된 출입구가 아닙니다.</p>
-    <label class="quality-label">화질<select id="quality"><option value="standard" selected>기본 (부드럽게)</option><option value="low">가볍게</option></select></label>
-    <p class="controls-help">WASD / 방향키 이동 · Shift 달리기 · 1인칭으로 둘러보기<br>C 커서/화면 모드 · ESC 마우스 해제<br>화면 모드: 마우스로 둘러보기 · 커서 모드: UI 선택<br>E 가게 이용<br>M 지도 · 커서 모드에서 ESC 메뉴 / 가게 나가기</p>
-    <p class="reference-note">외관 참고 모델 · 일부 간판과 치수는 임시값</p>
+  <dialog id="pause-menu" aria-labelledby="menu-title" data-page="home">
+    <div class="menu-heading">
+      <div><p class="eyebrow">GUIL 2026</p><h2 id="menu-title">일시정지</h2></div>
+      <button id="menu-back" hidden>뒤로 <kbd>Esc</kbd></button>
+    </div>
+    <nav data-panel="home" aria-label="게임 메뉴">
+      <button id="resume"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 4v16l14-8Z"/></svg><span>산책 계속하기</span> <kbd>Esc</kbd></button>
+      <button data-page-link="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg>설정</button>
+      <button data-page-link="map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3ZM9 3v15m6-12v15"/></svg>지도 · 산책 지점</button>
+      <button data-page-link="controls"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.1M10 9h.1M14 9h.1M18 9h.1M6 12h.1M10 12h.1M14 12h.1M18 12h.1M8 15h8"/></svg>조작법</button>
+      <button data-page-link="about"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.5"/></svg>게임 정보</button>
+      <button id="flight-toggle" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 18-9-5-9 5Z"/></svg><span>개발자 모드 · 자유 비행</span><kbd>F2</kbd></button>
+    </nav>
+    <section data-panel="settings" hidden>
+      <div class="sensitivity-row">
+        <label for="sensitivity">마우스 감도</label><output id="sensitivity-value" for="sensitivity">50</output>
+        <input type="range" id="sensitivity" min="1" max="100" step="1" value="50">
+        <button id="sensitivity-reset">기본값 50</button>
+      </div>
+      <label class="quality-label">화질<select id="quality"><option value="standard" selected>기본 (부드럽게)</option><option value="low">가볍게</option></select></label>
+    </section>
+    <section data-panel="controls" hidden>
+      <dl class="key-list">
+        <dt>이동</dt><dd><kbd>W A S D</kbd> 또는 방향키</dd>
+        <dt>달리기</dt><dd><kbd>Shift</kbd> + 이동</dd>
+        <dt>점프</dt><dd><kbd>Space</kbd> 꾹 누르면 연속 점프</dd>
+        <dt>개발자 비행</dt><dd><kbd>F2</kbd> 시작 / 원위치 복귀</dd>
+        <dt>현재 좌표</dt><dd><kbd>F3</kbd> 표시 / 숨기기 · 보행 시 발밑, 비행 시 카메라</dd>
+        <dt>비행 조작</dt><dd><kbd>Space</kbd> 상승 · <kbd>Q</kbd> 하강 · <kbd>Shift</kbd> 가속</dd>
+        <dt>둘러보기</dt><dd>마우스 이동 · 터치 드래그</dd>
+        <dt>화면 / 커서 전환</dt><dd><kbd>C</kbd></dd>
+        <dt>가게 이용</dt><dd><kbd>E</kbd></dd>
+        <dt>지도 열기 / 닫기</dt><dd><kbd>M</kbd></dd>
+        <dt>일시정지 / 뒤로 / 가게 나가기</dt><dd><kbd>Esc</kbd></dd>
+      </dl>
+    </section>
+    <div class="menu-grid" data-panel="map" hidden><section><h3>주변 지도</h3><canvas id="large-map" width="700" height="700" aria-label="산책 구간 전체 지도"></canvas><p class="map-legend">▲ 현재 위치 · ● 이삭토스트 · P 뒷문 주차장 · N 북쪽</p></section>
+    <section class="menu-options">
+    <section id="area-walk" hidden>
+      <h3>동네 구간 걷기</h3>
+      <div class="walk-points"><label>출발<select id="walk-from"></select></label>
+        <button id="walk-reverse" aria-label="출발지와 목적지 바꾸기">⇄</button>
+        <label>도착<select id="walk-to"></select></label></div>
+      <p id="walk-length" role="status"></p>
+      <button id="walk-go">출발점으로 이동해 걷기</button>
+      <button id="walk-preview">전체 보기</button>
+      <p>게임용 임시 경로입니다. 차도와 차량 진입부를 포함하며 실제 통행과 횡단 위치는 미확인입니다.</p>
+    </section>
+    <section id="errand" hidden>
+      <h3>주공 114동 ↔ 이삭토스트</h3>
+      <div id="errand-posts"></div>
+      <ol id="errand-directions" aria-label="이삭토스트 방면 안내"></ol>
+      <p id="errand-note"></p>
+      <div><button id="errand-start">114동에서 출발</button><button id="errand-follow" hidden>따라 걷기</button></div>
+    </section>
+    <nav aria-label="산책 시작 위치"><button data-stop="opposite_sidewalk" disabled>01 맞은편 보도</button><button data-stop="front_door_view" disabled>02 정문 앞</button><button data-stop="rear_door_view" disabled>03 뒷문 앞</button><button id="shop-stop" disabled>04 이삭토스트 앞</button></nav><button id="tour" disabled>동선 따라 걷기</button><p id="route-status" role="status">약 100m · 외부 산책</p>
+    <nav id="neighborhood-stops" aria-label="동네 지도 이동"></nav><p class="reference-note">건물 높이·외관, 조경·담장 형태, 벤치·자전거, 차선·주차면과 운동장 세부는 추정입니다. 공터의 쉼터·바닥 무늬와 상가 진열은 연출이며 실제 시설이나 입점 정보를 뜻하지 않습니다. 외곽 원경·차량·전동차·보행자는 연출이며 실제 교통량이나 통행 규칙을 나타내지 않습니다. 정류장 위치는 2025년 지도 기준이며 현재 운행과 실제 출입구는 확인되지 않았습니다.</p>
+    <p class="reference-note">거리뷰 촬영 시점에 따라 간판이 현재와 다를 수 있습니다.</p>
     </section></div>
-  <details class="sources"><summary>이 체험의 범위·출처</summary><p>국토지리정보원 2025년 1:1,000 수치지도의 도로·보도·건물 윤곽과 기존 신영상가 외관 모델을 사용합니다. 추가 상가의 높이와 창문은 도면의 층수를 바탕으로 단순화한 외형입니다. 실제 횡단보도 위치와 바닥 높이는 미확인입니다. 시민 3명과 토스트 가게 이용을 체험할 수 있습니다. 뒷문 주차 구획·차량 배치와 식생은 연출용이며 실제 주차 가능 대수를 나타내지 않습니다. 시민의 경로와 내부 일러스트·메뉴·가격·소요 시간은 시연용이며 실제 점포 정보가 아닙니다. 인구·차량·교통 시뮬레이션은 아직 없습니다.</p><p>기초 지도: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap 기여자 · ODbL</a>. 웹 엔진: Babylon.js (Apache-2.0).</p><output id="diagnostics">불러오는 중</output><button id="measure" type="button">이 화면 성능 측정</button><output id="benchmark" >같은 위치·화질에서 비교합니다.</output></details>
+    <section data-panel="about" hidden>
+    <div class="sources"><h3>체험 범위와 출처</h3><p>국토지리정보원 2025년 1:1,000 수치지도의 도로·보도·건물 윤곽과 기존 신영상가 외관 모델을 사용합니다. 추가 상가의 높이와 창문은 도면의 층수를 바탕으로 단순화한 외형입니다. 실제 횡단보도 위치와 바닥 높이는 미확인입니다. 시민 3명과 이삭토스트 이용을 체험할 수 있습니다. 뒷문 주차 구획·차량 배치와 식생은 연출용이며 실제 주차 가능 대수를 나타내지 않습니다. 시민의 경로와 내부 일러스트·메뉴·가격·소요 시간은 시연용이며 실제 점포 정보가 아닙니다. 인구·차량·교통 시뮬레이션은 아직 없습니다.</p><p>기초 지도: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap 기여자 · ODbL</a>. 웹 엔진: Babylon.js (Apache-2.0).</p></div>
+      <h3>성능</h3><output id="diagnostics">불러오는 중</output><button id="measure" type="button">이 화면 성능 측정</button><output id="benchmark" >같은 위치·화질에서 비교합니다.</output>
+    </section>
   </dialog>
   <dialog id="shop-dialog" aria-labelledby="shop-title">
     <div class="shop-scene">
       <div class="shop-scene-heading"><span>GUIL / LOCAL LIFE</span><strong>동네의 작은 아침</strong></div>
-      <svg viewBox="0 0 640 560" role="img" aria-label="따뜻한 햇빛이 들어오는 체험용 토스트 가게 일러스트">
+      <svg viewBox="0 0 640 560" role="img" aria-label="따뜻한 햇빛이 들어오는 체험용 이삭토스트 일러스트">
         <defs><linearGradient id="wall" x2="0" y2="1"><stop stop-color="#f6e8ce"/><stop offset="1" stop-color="#dfc69b"/></linearGradient><linearGradient id="floor" x2="0" y2="1"><stop stop-color="#ba906a"/><stop offset="1" stop-color="#e4c29a"/></linearGradient></defs>
         <path fill="url(#wall)" d="M0 0h640v560H0z"/><path fill="url(#floor)" d="M0 380h640v180H0z"/>
         <path d="M0 440h640M0 510h640M160 380L90 560M320 380v180M480 380l70 180" stroke="#9e7653" opacity=".3" stroke-width="3"/>
@@ -60,13 +285,13 @@
         <path d="M485 301h36l-5 37h-26z" fill="#f5ead3"/><path d="M486 299h36" stroke="#92603f" stroke-width="5"/>
         <rect x="548" y="295" width="43" height="34" rx="4" fill="#48645b"/><path d="M569 329v12" stroke="#48645b" stroke-width="5"/>
         <path d="M72 373h63l-9 68H82z" fill="#b97953"/><path d="M104 375v-73m0 35q-43-42-37-62 40 4 37 62m0 17q48-56 55-32-4 28-55 32" fill="#658360" stroke="#567450" stroke-width="4"/>
-        <text x="435" y="420" text-anchor="middle" fill="#fff4dc" font-size="22" font-family="sans-serif">토스트 가게</text>
+        <text x="435" y="420" text-anchor="middle" fill="#fff4dc" font-size="22" font-family="sans-serif">이삭토스트</text>
       </svg>
       <p>실제 내부를 재현한 화면이 아닌 체험용 일러스트입니다.</p>
     </div>
     <div class="shop-panel">
       <button id="leave-shop" class="close-shop" aria-label="가게 나가기">✕</button>
-      <p class="eyebrow">신영상가 · 가게 이용 체험</p><h2 id="shop-title">산책길에,<br>따뜻한 한 끼.</h2>
+      <p class="eyebrow">신영상가 · 이삭토스트</p><h2 id="shop-title">산책길에,<br>따뜻한 한 끼.</h2>
       <p class="shop-greeting">어서 오세요. 어떤 메뉴로 준비해 드릴까요?</p>
       <p id="shop-wallet"></p>
       <div id="shop-menu"><button data-product="toast"><strong>따뜻한 토스트</strong><span>3,500원 · 5분</span></button><button data-product="set"><strong>토스트와 음료</strong><span>5,000원 · 7분</span></button></div>
@@ -75,6 +300,5 @@
       <p class="shop-note">가상 지갑으로 이용하는 체험입니다. 실제 결제·예약은 없으며 메뉴·가격·시간은 예시입니다. 새로고침하면 초기화됩니다.</p>
     </div>
   </dialog>
-  <noscript>JavaScript와 WebGL을 지원하는 브라우저가 필요합니다.</noscript>
-<script src="./vendor/babylon.js"></script><script src="./vendor/gltf-loader.js"></script><script type="module" src="./main.js"></script>
+<script src="./vendor/babylon.js"></script><script src="./vendor/gltf-loader.js"></script><script type="module" src="./main.js" onerror="document.getElementById('arrival').classList.add('failed');document.getElementById('loading').textContent='게임 파일을 불러올 수 없습니다.';document.getElementById('arrival-retry').hidden=false"></script>
 </body></html>

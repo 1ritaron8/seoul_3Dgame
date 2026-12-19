@@ -1,12 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
-import { readFile } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
+import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { gunzipSync } from 'node:zlib';
 import B from 'babylonjs';
 import { createWebServer } from '../tools/web-server.mjs';
-import { buildWeb } from '../tools/build-web.mjs';
+import { buildFiles, buildOptions, buildWeb, checkOutput } from '../tools/build-web.mjs';
 import { createWalker } from '../web/walker.js';
 
 test('GLB is self-contained and source geometry/scale survive conversion', async () => {
@@ -61,7 +62,7 @@ test('walker collides with a wall without tunnelling over a long requested move'
     const walker = createWalker(B, scene, [floor, wall], [0, 0, 0]);
     walker.move(5, 0);
     assert(walker.body.position.x > 1);
-    assert(walker.body.position.x <= 2 - .15 - .42 + .02);
+    assert(walker.body.position.x <= 2 - .15 - walker.body.ellipsoid.x + .02);
     assert(Math.abs(walker.body.position.y) < .001);
     assert(Math.abs(walker.eye().y - 1.65) < .001);
   } finally { engine.dispose(); }
@@ -94,13 +95,44 @@ function request(port, url, options = {}) {
   });
 }
 
+test('district data requires an explicit flag and a separate output', () => {
+  const asset = 'assets/neighborhood.json';
+  assert(!buildFiles().has(asset));
+  assert(!buildFiles(buildOptions([])).has(asset));
+  assert(!buildFiles({localDistrict:'false'}).has(asset));
+  assert(buildFiles(buildOptions(['--local-district'])).has(asset));
+  assert(!buildFiles().has('district-routes.js'));
+  assert(buildFiles(buildOptions(['--local-district'])).has('district-routes.js'));
+  assert.throws(() => buildOptions(['--local-distrct']));
+});
+
 test('static server serves portable build with compression and rejects private/traversal requests', async () => {
-  const server = await createWebServer(await buildWeb());
+  const dir = await buildWeb();
+  assert.equal(path.basename(dir), 'dist-public');
+  const files = buildFiles();
+  assert.deepEqual((await readdir(path.join(dir,'assets'))).sort(),
+    ['build-report.json','green-jacket.glb','shinyeong.glb','street-plants.glb','walk.json']);
+  // Simulate an obsolete output file without changing or removing anything on disk.
+  files.delete('assets/walk.json');
+  await assert.rejects(checkOutput(dir, files), /Unexpected build entry: assets\/walk.json/);
+  const server = await createWebServer(dir);
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   try {
     const port = server.address().port;
     const home = await request(port, '/');
     assert.equal(home.status, 200); assert(home.body.toString().includes('구일'));
+    assert.equal(JSON.parse((await request(port,'/build.json')).body).hasNeighborhood, false);
+    assert.equal((await request(port,'/assets/neighborhood.json')).status,404);
+    assert.equal((await request(port,'/district-routes.js')).status,404);
+    assert.equal((await request(port,'/work/district-trees.json')).status,404);
+    for (const name of buildFiles().keys()) {
+      if (!name.endsWith('.js') || name.startsWith('vendor/')) continue;
+      const module = await request(port, '/' + name);
+      assert.equal(module.status, 200, name);
+      for (const [,file] of module.body.toString().matchAll(/from\s*['"]\.\/([^'"]+)['"]/g)) {
+        assert(buildFiles().has(file), `${name} imports unpublished ${file}`);
+      }
+    }
     const legacy = await request(port, '/shinyeong/');
     assert.equal(legacy.status, 308); assert.equal(legacy.headers.location, '/');
     const model = await request(port, '/assets/shinyeong.glb', { headers: { 'Accept-Encoding': 'gzip' } });

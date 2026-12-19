@@ -34,11 +34,20 @@ test('three citizens stay grounded, animate, turn around and yield to player wit
     assert.equal(crowd.citizens.length,3);
     assert(scene.meshes.filter(m=>m.isVisible).length <= 25);
     const first = crowd.citizens[0], start = first.walker.body.position.clone();
+    const bounds=first.root.getChildMeshes().filter(m=>m.name!=='citizen-shadow').map(m=>{
+      m.computeWorldMatrix(true);
+      return m.getBoundingInfo().boundingBox;
+    });
+    const span=axis=>Math.max(...bounds.map(b=>b.maximumWorld[axis]))-Math.min(...bounds.map(b=>b.minimumWorld[axis]));
+    assert(Math.abs(span('y')-1.784)<.005);
+    assert(Math.abs(span('x')-.596)<.005);
+    assert.equal(first.walker.body.ellipsoid.x,.23);
     for(let i=0;i<120;i++) crowd.update(1/60,{x:start.x,z:start.z+.5});
     assert(first.walker.body.position.equalsWithEpsilon(start,.01));
     assert.equal(crowd.blocks({x:start.x,y:.12,z:start.z-1},0,.6),true);
     // Reproduce the front-door crossing where both walkers previously waited forever.
-    const player={x:start.x-.49,z:start.z+.45};
+    assert(!crowd.blocks({x:start.x-.49,z:start.z+.45},.1,0));
+    const player={x:start.x-.49,z:start.z+.30};
     assert(crowd.blocks(player,.1,0));
     for(let i=0;i<60;i++)crowd.update(1/60,player,true);
     assert(!crowd.blocks(player,.1,0));

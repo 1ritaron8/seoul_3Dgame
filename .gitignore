@@ -52,3 +52,4 @@ Thumbs.db
 
 # Browser build is reproducible from web/, package-lock.json and source assets.
 /dist/
+/dist-public/

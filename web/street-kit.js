@@ -17,16 +17,23 @@ const cross = (a,b) => [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b
 const unit = a => { const d=Math.hypot(...a); return a.map(v=>v/d); };
 const full = [0,0, 1,0, 1,1, 0,1];
 
-export function batch(B, scene, name) {
+export function batch(B, scene, name, defaultUV=full) {
   const positions=[], indices=[], colors=[], uvs=[];
-  function quad(a,b,c,d,color,uv=full,light=1) {
+  // Optional unit normals let neighbouring curved panels share a highlight
+  // across a UV or paint seam. Flat batches keep the engine's face normals.
+  let smooth;
+  function quad(a,b,c,d,color,uv=defaultUV,light=1,normals) {
     const i=positions.length/3;
+    if(normals)(smooth??=[]).push([positions.length,normals]);
     positions.push(...a,...b,...c,...d);
     // Babylon custom meshes use clockwise faces. Keep outward normals for lighting.
     indices.push(i,i+2,i+1,i,i+3,i+2);
     uvs.push(...uv);
-    const r=(color>>16)*light/255, g=((color>>8)&255)*light/255, bl=(color&255)*light/255;
-    for(let j=0;j<4;j++) colors.push(r,g,bl,1);
+    const r=(color>>16)/255, g=((color>>8)&255)/255, bl=(color&255)/255;
+    for(let j=0;j<4;j++) {
+      const k=Array.isArray(light)?light[j]:light;
+      colors.push(r*k,g*k,bl*k,1);
+    }
   }
   function box(x,y,z,w,h,d,color,angle=0) {
     const a=Math.cos(angle)*w/2, b=Math.sin(angle)*w/2, c=-Math.sin(angle)*d/2, e=Math.cos(angle)*d/2;
@@ -55,6 +62,9 @@ export function batch(B, scene, name) {
     data.positions=positions;data.indices=indices;data.colors=colors;data.uvs=uvs;
     data.normals=[];
     B.VertexData.ComputeNormals(positions,indices,data.normals,{useRightHandedSystem:false});
+    if(smooth)for(const [i,row] of smooth){
+      for(let j=0;j<4;j++)for(let k=0;k<3;k++)data.normals[i+3*j+k]=row[j][k];
+    }
     data.applyToMesh(mesh);
     const mat=material ?? new B.StandardMaterial(name,scene);
     if(!material)mat.specularColor=B.Color3.Black();
